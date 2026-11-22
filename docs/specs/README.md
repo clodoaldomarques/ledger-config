@@ -12,6 +12,9 @@ Specs geradas por **engenharia reversa** do código em `main` (commit `60095c7`,
 | `002-tenant-activation/` | Cópia das configurações `LEDGER` para um novo tenant |
 | `003-config-events/` | Publicação e contrato dos eventos SNS |
 | `004-observability-health/` | Liveness, readiness, tracing, métricas e logs |
+| `005-hexagonal-adapters/` | **Prescritiva**: migração dos 4 repos ledger/balances para portas e adapters |
+
+As specs `001`-`004` são espelhos do código atual; a `005` descreve um estado desejado e ainda não implementado. Cada repo da família mantém seu próprio bundle `005-hexagonal-adapters/{spec.md,plan.md,tasks.md}`, com os mesmos IDs `US1`-`US5`, `FR-001`..`FR-014` e `SC-001`..`SC-007`, sem depender de links externos.
 
 Cada funcionalidade segue o formato Spec Kit:
 
