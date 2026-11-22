@@ -12,12 +12,14 @@ import (
 	"github.com/google/uuid"
 )
 
+var _ ports.ConfigUseCase = (*Service)(nil)
+
 type Service struct {
-	r ports.Repository
-	t ports.Topic
+	r ports.ConfigRepository
+	t ports.ConfigEventPublisher
 }
 
-func New(r ports.Repository, t ports.Topic) *Service {
+func New(r ports.ConfigRepository, t ports.ConfigEventPublisher) *Service {
 	return &Service{
 		r: r,
 		t: t,

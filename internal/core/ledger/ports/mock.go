@@ -18,32 +18,44 @@ import (
 	gomock "go.uber.org/mock/gomock"
 )
 
-// MockRepository is a mock of Repository interface.
-type MockRepository struct {
+// MockConfigRepository is a mock of ConfigRepository interface.
+type MockConfigRepository struct {
 	ctrl     *gomock.Controller
-	recorder *MockRepositoryMockRecorder
+	recorder *MockConfigRepositoryMockRecorder
 	isgomock struct{}
 }
 
-// MockRepositoryMockRecorder is the mock recorder for MockRepository.
-type MockRepositoryMockRecorder struct {
-	mock *MockRepository
+// MockConfigRepositoryMockRecorder is the mock recorder for MockConfigRepository.
+type MockConfigRepositoryMockRecorder struct {
+	mock *MockConfigRepository
 }
 
-// NewMockRepository creates a new mock instance.
-func NewMockRepository(ctrl *gomock.Controller) *MockRepository {
-	mock := &MockRepository{ctrl: ctrl}
-	mock.recorder = &MockRepositoryMockRecorder{mock}
+// NewMockConfigRepository creates a new mock instance.
+func NewMockConfigRepository(ctrl *gomock.Controller) *MockConfigRepository {
+	mock := &MockConfigRepository{ctrl: ctrl}
+	mock.recorder = &MockConfigRepositoryMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockRepository) EXPECT() *MockRepositoryMockRecorder {
+func (m *MockConfigRepository) EXPECT() *MockConfigRepositoryMockRecorder {
 	return m.recorder
 }
 
+// Close mocks base method.
+func (m *MockConfigRepository) Close() {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "Close")
+}
+
+// Close indicates an expected call of Close.
+func (mr *MockConfigRepositoryMockRecorder) Close() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockConfigRepository)(nil).Close))
+}
+
 // FindAllConfigs mocks base method.
-func (m *MockRepository) FindAllConfigs(ctx context.Context, cid, orgID string, programID *int64) ([]ledger.Config, error) {
+func (m *MockConfigRepository) FindAllConfigs(ctx context.Context, cid, orgID string, programID *int64) ([]ledger.Config, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindAllConfigs", ctx, cid, orgID, programID)
 	ret0, _ := ret[0].([]ledger.Config)
@@ -52,13 +64,13 @@ func (m *MockRepository) FindAllConfigs(ctx context.Context, cid, orgID string, 
 }
 
 // FindAllConfigs indicates an expected call of FindAllConfigs.
-func (mr *MockRepositoryMockRecorder) FindAllConfigs(ctx, cid, orgID, programID any) *gomock.Call {
+func (mr *MockConfigRepositoryMockRecorder) FindAllConfigs(ctx, cid, orgID, programID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindAllConfigs", reflect.TypeOf((*MockRepository)(nil).FindAllConfigs), ctx, cid, orgID, programID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindAllConfigs", reflect.TypeOf((*MockConfigRepository)(nil).FindAllConfigs), ctx, cid, orgID, programID)
 }
 
 // FindConfigByID mocks base method.
-func (m *MockRepository) FindConfigByID(ctx context.Context, cid, orgID, configID string) (ledger.Config, error) {
+func (m *MockConfigRepository) FindConfigByID(ctx context.Context, cid, orgID, configID string) (ledger.Config, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindConfigByID", ctx, cid, orgID, configID)
 	ret0, _ := ret[0].(ledger.Config)
@@ -67,13 +79,13 @@ func (m *MockRepository) FindConfigByID(ctx context.Context, cid, orgID, configI
 }
 
 // FindConfigByID indicates an expected call of FindConfigByID.
-func (mr *MockRepositoryMockRecorder) FindConfigByID(ctx, cid, orgID, configID any) *gomock.Call {
+func (mr *MockConfigRepositoryMockRecorder) FindConfigByID(ctx, cid, orgID, configID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindConfigByID", reflect.TypeOf((*MockRepository)(nil).FindConfigByID), ctx, cid, orgID, configID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindConfigByID", reflect.TypeOf((*MockConfigRepository)(nil).FindConfigByID), ctx, cid, orgID, configID)
 }
 
 // FindConfigByLevel mocks base method.
-func (m *MockRepository) FindConfigByLevel(ctx context.Context, cid, level, eventTypeID, orgID string, programID *int64) (ledger.Config, error) {
+func (m *MockConfigRepository) FindConfigByLevel(ctx context.Context, cid, level, eventTypeID, orgID string, programID *int64) (ledger.Config, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindConfigByLevel", ctx, cid, level, eventTypeID, orgID, programID)
 	ret0, _ := ret[0].(ledger.Config)
@@ -82,37 +94,125 @@ func (m *MockRepository) FindConfigByLevel(ctx context.Context, cid, level, even
 }
 
 // FindConfigByLevel indicates an expected call of FindConfigByLevel.
-func (mr *MockRepositoryMockRecorder) FindConfigByLevel(ctx, cid, level, eventTypeID, orgID, programID any) *gomock.Call {
+func (mr *MockConfigRepositoryMockRecorder) FindConfigByLevel(ctx, cid, level, eventTypeID, orgID, programID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindConfigByLevel", reflect.TypeOf((*MockRepository)(nil).FindConfigByLevel), ctx, cid, level, eventTypeID, orgID, programID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindConfigByLevel", reflect.TypeOf((*MockConfigRepository)(nil).FindConfigByLevel), ctx, cid, level, eventTypeID, orgID, programID)
 }
 
 // SaveConfig mocks base method.
-func (m *MockRepository) SaveConfig(ctx context.Context, cid string, s ledger.Config) error {
+func (m *MockConfigRepository) SaveConfig(ctx context.Context, cid string, config ledger.Config) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SaveConfig", ctx, cid, s)
+	ret := m.ctrl.Call(m, "SaveConfig", ctx, cid, config)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SaveConfig indicates an expected call of SaveConfig.
-func (mr *MockRepositoryMockRecorder) SaveConfig(ctx, cid, s any) *gomock.Call {
+func (mr *MockConfigRepositoryMockRecorder) SaveConfig(ctx, cid, config any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveConfig", reflect.TypeOf((*MockRepository)(nil).SaveConfig), ctx, cid, s)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveConfig", reflect.TypeOf((*MockConfigRepository)(nil).SaveConfig), ctx, cid, config)
 }
 
 // UpdateConfig mocks base method.
-func (m *MockRepository) UpdateConfig(ctx context.Context, cid string, s ledger.Config) error {
+func (m *MockConfigRepository) UpdateConfig(ctx context.Context, cid string, config ledger.Config) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateConfig", ctx, cid, s)
+	ret := m.ctrl.Call(m, "UpdateConfig", ctx, cid, config)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateConfig indicates an expected call of UpdateConfig.
-func (mr *MockRepositoryMockRecorder) UpdateConfig(ctx, cid, s any) *gomock.Call {
+func (mr *MockConfigRepositoryMockRecorder) UpdateConfig(ctx, cid, config any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateConfig", reflect.TypeOf((*MockRepository)(nil).UpdateConfig), ctx, cid, s)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateConfig", reflect.TypeOf((*MockConfigRepository)(nil).UpdateConfig), ctx, cid, config)
+}
+
+// MockConfigEventPublisher is a mock of ConfigEventPublisher interface.
+type MockConfigEventPublisher struct {
+	ctrl     *gomock.Controller
+	recorder *MockConfigEventPublisherMockRecorder
+	isgomock struct{}
+}
+
+// MockConfigEventPublisherMockRecorder is the mock recorder for MockConfigEventPublisher.
+type MockConfigEventPublisherMockRecorder struct {
+	mock *MockConfigEventPublisher
+}
+
+// NewMockConfigEventPublisher creates a new mock instance.
+func NewMockConfigEventPublisher(ctrl *gomock.Controller) *MockConfigEventPublisher {
+	mock := &MockConfigEventPublisher{ctrl: ctrl}
+	mock.recorder = &MockConfigEventPublisherMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockConfigEventPublisher) EXPECT() *MockConfigEventPublisherMockRecorder {
+	return m.recorder
+}
+
+// Close mocks base method.
+func (m *MockConfigEventPublisher) Close(ctx context.Context) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "Close", ctx)
+}
+
+// Close indicates an expected call of Close.
+func (mr *MockConfigEventPublisherMockRecorder) Close(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockConfigEventPublisher)(nil).Close), ctx)
+}
+
+// Emit mocks base method.
+func (m *MockConfigEventPublisher) Emit(ctx context.Context, cid string, config ledger.Config) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Emit", ctx, cid, config)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Emit indicates an expected call of Emit.
+func (mr *MockConfigEventPublisherMockRecorder) Emit(ctx, cid, config any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Emit", reflect.TypeOf((*MockConfigEventPublisher)(nil).Emit), ctx, cid, config)
+}
+
+// MockHealthChecker is a mock of HealthChecker interface.
+type MockHealthChecker struct {
+	ctrl     *gomock.Controller
+	recorder *MockHealthCheckerMockRecorder
+	isgomock struct{}
+}
+
+// MockHealthCheckerMockRecorder is the mock recorder for MockHealthChecker.
+type MockHealthCheckerMockRecorder struct {
+	mock *MockHealthChecker
+}
+
+// NewMockHealthChecker creates a new mock instance.
+func NewMockHealthChecker(ctrl *gomock.Controller) *MockHealthChecker {
+	mock := &MockHealthChecker{ctrl: ctrl}
+	mock.recorder = &MockHealthCheckerMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockHealthChecker) EXPECT() *MockHealthCheckerMockRecorder {
+	return m.recorder
+}
+
+// Health mocks base method.
+func (m *MockHealthChecker) Health(ctx context.Context) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Health", ctx)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Health indicates an expected call of Health.
+func (mr *MockHealthCheckerMockRecorder) Health(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Health", reflect.TypeOf((*MockHealthChecker)(nil).Health), ctx)
 }
 
 // MockProgramAPI is a mock of ProgramAPI interface.
@@ -167,42 +267,4 @@ func (m *MockProgramAPI) FindProgramaByID(ctx context.Context, orgID string, pro
 func (mr *MockProgramAPIMockRecorder) FindProgramaByID(ctx, orgID, programID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindProgramaByID", reflect.TypeOf((*MockProgramAPI)(nil).FindProgramaByID), ctx, orgID, programID)
-}
-
-// MockTopic is a mock of Topic interface.
-type MockTopic struct {
-	ctrl     *gomock.Controller
-	recorder *MockTopicMockRecorder
-	isgomock struct{}
-}
-
-// MockTopicMockRecorder is the mock recorder for MockTopic.
-type MockTopicMockRecorder struct {
-	mock *MockTopic
-}
-
-// NewMockTopic creates a new mock instance.
-func NewMockTopic(ctrl *gomock.Controller) *MockTopic {
-	mock := &MockTopic{ctrl: ctrl}
-	mock.recorder = &MockTopicMockRecorder{mock}
-	return mock
-}
-
-// EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockTopic) EXPECT() *MockTopicMockRecorder {
-	return m.recorder
-}
-
-// Emit mocks base method.
-func (m *MockTopic) Emit(ctx context.Context, cid string, e ledger.Config) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Emit", ctx, cid, e)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Emit indicates an expected call of Emit.
-func (mr *MockTopicMockRecorder) Emit(ctx, cid, e any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Emit", reflect.TypeOf((*MockTopic)(nil).Emit), ctx, cid, e)
 }

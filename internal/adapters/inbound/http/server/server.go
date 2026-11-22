@@ -10,10 +10,10 @@ import (
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
 
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/ledger"
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/shared"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
+	sns "github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
 	"github.com/go-playground/validator"
 	"github.com/labstack/echo/v4"
 )
@@ -82,7 +82,7 @@ func (s *Server) Readiness(c echo.Context) error {
 		return c.NoContent(http.StatusServiceUnavailable)
 	}
 
-	err = message.New(ctx).Health()
+	err = sns.NewFromContext(ctx).Health(ctx)
 	if err != nil {
 		return c.NoContent(http.StatusServiceUnavailable)
 	}

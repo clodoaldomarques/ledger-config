@@ -35,10 +35,10 @@ func TestService_CreateScript(t *testing.T) {
 		{
 			name: "when create new script with success",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(ledger.Config{}, ErrConfigNotFound{}).Times(1)
 				r.EXPECT().SaveConfig(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				t.EXPECT().Emit(gomock.Any(), gomock.Any(), gomock.All()).Return(nil).Times(1)
 				return New(r, t)
 			},
@@ -52,9 +52,9 @@ func TestService_CreateScript(t *testing.T) {
 		{
 			name: "when duplicate entry",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(fakeScript(ledger.ProgramLevel, "201", "PAGAMENTO A VISTA"), nil).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() ledger.Config {
@@ -75,11 +75,11 @@ func TestService_CreateScript(t *testing.T) {
 		{
 			name: "when receive repository error",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(ledger.Config{}, ErrConfigNotFound{}).Times(1)
 				r.EXPECT().SaveConfig(gomock.Any(), gomock.Any(), gomock.Any()).Return(errors.New("any repository error")).Times(1)
 
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() ledger.Config {
@@ -114,7 +114,7 @@ func TestService_UpdateScript(t *testing.T) {
 		{
 			name: "when update saved script with success",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByID(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(fakeScript(ledger.ProgramLevel, "201", "PAGAMENTO A VISTA"), nil).Times(1)
 				r.EXPECT().UpdateConfig(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, c string, s ledger.Config) error {
 					if s.Description != "Changed Description" {
@@ -126,7 +126,7 @@ func TestService_UpdateScript(t *testing.T) {
 					return nil
 				})
 
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				t.EXPECT().Emit(gomock.Any(), gomock.Any(), gomock.All()).Return(nil).Times(1)
 				return New(r, t)
 			},
@@ -142,9 +142,9 @@ func TestService_UpdateScript(t *testing.T) {
 		{
 			name: "when duplicate entry",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByID(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(fakeScript(ledger.ProgramLevel, "201", "PAGAMENTO A VISTA"), nil).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, ledger.Config) {
@@ -165,9 +165,9 @@ func TestService_UpdateScript(t *testing.T) {
 		{
 			name: "when receive not found script error",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByID(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(ledger.Config{}, ErrConfigNotFound{}).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, ledger.Config) {
@@ -181,10 +181,10 @@ func TestService_UpdateScript(t *testing.T) {
 		{
 			name: "when receive repository error",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByID(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(fakeScript(ledger.ProgramLevel, "201", "PAGAMENTO A VISTA"), nil).Times(1)
 				r.EXPECT().UpdateConfig(gomock.Any(), gomock.Any(), gomock.Any()).Return(errors.New("any repository error"))
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, ledger.Config) {
@@ -219,14 +219,14 @@ func TestService_FindConfigByLevel(t *testing.T) {
 		{
 			name: "when retrieve a program level config with success",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, cid string, level string, eventTypeID string, orgID string, programID *int64) (ledger.Config, error) {
 					if level == string(ledger.ProgramLevel) && orgID == "TN-77add76c-e395-446b-b306-1a0f9cb99a31" && *programID == int64(1) {
 						return fakeScript(ledger.ProgramLevel, eventTypeID, "PAGAMENTO A VISTA"), nil
 					}
 					return ledger.Config{}, ErrConfigNotFound{}
 				}).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, string, int64) {
@@ -244,14 +244,14 @@ func TestService_FindConfigByLevel(t *testing.T) {
 		{
 			name: "when retrieve a org level config with success",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, cid string, level string, eventTypeID string, orgID string, programID *int64) (ledger.Config, error) {
 					if level == string(ledger.TenantLevel) && orgID == "TN-77add76c-e395-446b-b306-1a0f9cb99a31" && *programID == int64(1) {
 						return fakeScript(ledger.TenantLevel, eventTypeID, "PAGAMENTO A VISTA"), nil
 					}
 					return ledger.Config{}, ErrConfigNotFound{}
 				}).Times(2)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, string, int64) {
@@ -268,9 +268,9 @@ func TestService_FindConfigByLevel(t *testing.T) {
 		{
 			name: "when receive a ledger config not found error",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(ledger.Config{}, ErrConfigNotFound{}).Times(2)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, string, int64) {
@@ -304,14 +304,14 @@ func TestService_FindAllConfigs(t *testing.T) {
 		{
 			name: "when retrieve all scritps with success",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindAllConfigs(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, cid string, orgID string, programID *int64) ([]ledger.Config, error) {
 					if orgID == "TN-77add76c-e395-446b-b306-1a0f9cb99a31" && *programID == int64(1) {
 						return fakeSliceScripts(ledger.ProgramLevel, 100), nil
 					}
 					return nil, ErrConfigNotFound{}
 				}).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, int64) {
@@ -325,11 +325,11 @@ func TestService_FindAllConfigs(t *testing.T) {
 		{
 			name: "when retrieve not found script error",
 			setup: func(ctrl *gomock.Controller) *Service {
-				r := ports.NewMockRepository(ctrl)
+				r := ports.NewMockConfigRepository(ctrl)
 				r.EXPECT().FindAllConfigs(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, cid string, orgID string, programID *int64) ([]ledger.Config, error) {
 					return nil, ErrConfigNotFound{}
 				}).Times(1)
-				t := ports.NewMockTopic(ctrl)
+				t := ports.NewMockConfigEventPublisher(ctrl)
 				return New(r, t)
 			},
 			args: func() (string, int64) {

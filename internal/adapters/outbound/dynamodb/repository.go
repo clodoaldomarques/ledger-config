@@ -12,6 +12,7 @@ import (
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
 	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 )
 
 type Repository struct {
@@ -19,12 +20,22 @@ type Repository struct {
 	tableName string
 }
 
-func NewRepository() *Repository {
-	client := dynamodb.NewFromConfig(configure())
+var (
+	_ ports.ConfigRepository = (*Repository)(nil)
+	_ ports.HealthChecker    = (*Repository)(nil)
+)
+
+// New recebe o cliente construído na raiz de composição.
+func New(client *dynamodb.Client) *Repository {
 	return &Repository{
 		client:    client,
 		tableName: "ConfigTable",
 	}
+}
+
+// NewRepository é mantido apenas até a Fase 3 remover a composição dos handlers.
+func NewRepository() *Repository {
+	return New(dynamodb.NewFromConfig(configure()))
 }
 
 func (r Repository) SaveConfig(ctx context.Context, cid string, s ledger.Config) error {

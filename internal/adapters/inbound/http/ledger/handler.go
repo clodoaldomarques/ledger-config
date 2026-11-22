@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
-	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/application"
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/shared"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
+	sns "github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/application"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 )
@@ -22,7 +22,7 @@ func CreateConfig(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)
@@ -58,7 +58,7 @@ func UpdateConfig(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)
@@ -93,7 +93,7 @@ func DisableConfig(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)
@@ -115,7 +115,7 @@ func ActivateTenant(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)
@@ -161,7 +161,7 @@ func FindLedgerConfig(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)
@@ -184,7 +184,7 @@ func FindAllLedgerConfig(c echo.Context) error {
 	r := dynamodb.NewRepository()
 	defer r.Close()
 
-	t := message.New(ctx)
+	t := sns.NewFromContext(ctx)
 	defer t.Close(ctx)
 
 	s := ledger.New(r, t)

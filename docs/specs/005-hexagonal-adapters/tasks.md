@@ -43,17 +43,17 @@
 
 ## Fase 2: Portas explícitas
 
-- [ ] T009 [P] Renomear portas de saída para nomes intencionais (`ConfigRepository`, `ConfigEventPublisher`, `HealthChecker`)
-- [ ] T010 [P] Declarar a porta de entrada `ConfigUseCase` no core
-- [ ] T011 [P] Mudar construtores dos adapters para receber cliente/config em vez de chamar `config.New()` internamente
-- [ ] T012 [P] Regenerar mocks ao lado das portas e ajustar `service_test.go`/`bench_test.go`
-- [ ] T013 [US1] Criar teste de contrato da porta com fake in-memory executando a mesma suíte do caso de uso
-- [ ] LC-009 Renomear `Repository` → `ConfigRepository`, `Topic` → `ConfigEventPublisher`
-- [ ] LC-010 Declarar `ConfigUseCase` com os 7 métodos públicos hoje em `Service` (`CreateConfig`, `UpdateConfig`, `DisableConfig`, `EnableConfig`, `ActivateTenant`, `FindConfigByLevel`, `FindAllConfigs`)
-- [ ] LC-011 Trocar `dynamodb.NewRepository()` por `dynamodb.New(client)`; mover `configure()` de `adapters/outbound/dynamodb/config.go` para a raiz de composição
-- [ ] LC-012 Trocar `message.New(ctx)` por `sns.New(publisher)`; expor `Health()` via `HealthChecker` no core
-- [ ] LC-013 Definir `HealthChecker` no core e implementá-lo nos dois adapters
-- [ ] LC-014 Criar teste de contrato das portas com fake in-memory (mesmos casos de `service_test.go`)
+- [x] T009 [P] Renomear portas de saída para nomes intencionais (`ConfigRepository`, `ConfigEventPublisher`, `HealthChecker`)
+- [x] T010 [P] Declarar a porta de entrada `ConfigUseCase` no core
+- [ ] T011 [P] Mudar construtores dos adapters para receber cliente/config em vez de chamar `config.New()` internamente (concluído na Fase 3)
+- [x] T012 [P] Regenerar mocks ao lado das portas e ajustar `service_test.go`/`bench_test.go`
+- [x] T013 [US1] Criar teste de contrato da porta com fake in-memory executando a mesma suíte do caso de uso
+- [x] LC-009 Renomear `Repository` → `ConfigRepository`, `Topic` → `ConfigEventPublisher` (portas)
+- [x] LC-010 Declarar `ConfigUseCase` com os 7 métodos públicos hoje em `Service` (`CreateConfig`, `UpdateConfig`, `DisableConfig`, `EnableConfig`, `ActivateTenant`, `FindConfigByLevel`, `FindAllConfigs`)
+- [ ] LC-011 Trocar `dynamodb.NewRepository()` por `dynamodb.New(client)`; mover `configure()` de `adapters/outbound/dynamodb/config.go` para a raiz de composição (concluído na Fase 3)
+- [ ] LC-012 Trocar `message.New(ctx)` por `sns.New(publisher)`; expor `Health()` via `HealthChecker` no core (concluído na Fase 3)
+- [x] LC-013 Definir `HealthChecker` no core e implementá-lo nos dois adapters
+- [x] LC-014 Criar teste de contrato das portas com fake in-memory (mesmos casos de `service_test.go`)
 
 **Checkpoint**: US1 e US2 verificáveis; core sem import de adapter.
 
