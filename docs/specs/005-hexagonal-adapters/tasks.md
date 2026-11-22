@@ -23,17 +23,17 @@
 
 ## Fase 1: Movimento físico
 
-- [ ] T005 [P] Executar o mapeamento de pastas de [plan.md](plan.md) neste repo, sem alterar regras de negócio
-- [ ] T006 [P] Ajustar todos os imports e a diretiva `go:generate` (que vai com `interfaces.go` para `ports/`)
-- [ ] T007 Rodar `go generate ./...`, `go test ./...` e `go build ./...` após o movimento
-- [ ] LC-001 `git mv internal/domain/ledger → internal/core/ledger/domain`
-- [ ] LC-002 `git mv internal/application/ledger/service.go → internal/core/ledger/application/service.go`; mover `errors.go` junto
-- [ ] LC-003 `git mv internal/application/ledger/interfaces.go → internal/core/ledger/ports/outbound.go` (com a diretiva `go:generate`); criar `inbound.go` com `ConfigUseCase`
-- [ ] LC-004 `git mv internal/infra/rest/ledger → internal/adapters/inbound/http`; mover `server` e `shared` para o mesmo pacote adaptador (`internal/adapters/inbound/http/server`, `.../shared`)
-- [ ] LC-005 `git mv internal/infra/db/dynamodb → internal/adapters/outbound/dynamodb`
-- [ ] LC-006 `git mv internal/infra/message → internal/adapters/outbound/sns`
-- [ ] LC-007 Ajustar imports em `service_test.go` e `bench_test.go`; mover mocks regenerados para `internal/core/ledger/ports/mock.go`
-- [ ] LC-008 Rodar `go generate ./internal/core/ledger/...` e a suíte completa
+- [x] T005 [P] Executar o mapeamento de pastas de [plan.md](plan.md) neste repo, sem alterar regras de negócio
+- [x] T006 [P] Ajustar todos os imports e a diretiva `go:generate` (que vai com `interfaces.go` para `ports/`)
+- [x] T007 Rodar `go generate ./...`, `go test ./...` e `go build ./...` após o movimento
+- [x] LC-001 `git mv internal/domain/ledger → internal/core/ledger/domain`
+- [x] LC-002 `git mv internal/application/ledger/service.go → internal/core/ledger/application/service.go`; mover `errors.go` junto
+- [x] LC-003 `git mv internal/application/ledger/interfaces.go → internal/core/ledger/ports/outbound.go` (com a diretiva `go:generate`); criar `inbound.go` com `ConfigUseCase`
+- [x] LC-004 `git mv internal/infra/rest/ledger → internal/adapters/inbound/http`; mover `server` e `shared` para o mesmo pacote adaptador (`internal/adapters/inbound/http/server`, `.../shared`)
+- [x] LC-005 `git mv internal/infra/db/dynamodb → internal/adapters/outbound/dynamodb`
+- [x] LC-006 `git mv internal/infra/message → internal/adapters/outbound/sns`
+- [x] LC-007 Ajustar imports em `service_test.go` e `bench_test.go`; mover mocks regenerados para `internal/core/ledger/ports/mock.go`
+- [x] LC-008 Rodar `go generate ./internal/core/ledger/...` e a suíte completa
 
 **Não aplicável aqui**: T008 (reparo do build de `balances-worker`) — este repo já compila.
 

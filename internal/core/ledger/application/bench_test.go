@@ -4,7 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/clodoaldomarques/ledger-config/internal/domain/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 	"github.com/google/uuid"
 	"go.uber.org/mock/gomock"
 )
@@ -18,7 +19,7 @@ import (
 func newBenchCreate(b *testing.B) *Service {
 	ctrl := gomock.NewController(b)
 
-	r := NewMockRepository(ctrl)
+	r := ports.NewMockRepository(ctrl)
 	r.EXPECT().
 		FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(ledger.Config{}, ErrConfigNotFound{}).
@@ -28,7 +29,7 @@ func newBenchCreate(b *testing.B) *Service {
 		Return(nil).
 		AnyTimes()
 
-	tp := NewMockTopic(ctrl)
+	tp := ports.NewMockTopic(ctrl)
 	tp.EXPECT().
 		Emit(gomock.Any(), gomock.Any(), gomock.All()).
 		Return(nil).
@@ -41,7 +42,7 @@ func newBenchCreate(b *testing.B) *Service {
 func newBenchUpdate(b *testing.B) *Service {
 	ctrl := gomock.NewController(b)
 
-	r := NewMockRepository(ctrl)
+	r := ports.NewMockRepository(ctrl)
 	r.EXPECT().
 		FindConfigByID(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(fakeScript(ledger.ProgramLevel, "201", "PAGAMENTO A VISTA"), nil).
@@ -51,7 +52,7 @@ func newBenchUpdate(b *testing.B) *Service {
 		Return(nil).
 		AnyTimes()
 
-	tp := NewMockTopic(ctrl)
+	tp := ports.NewMockTopic(ctrl)
 	tp.EXPECT().
 		Emit(gomock.Any(), gomock.Any(), gomock.All()).
 		Return(nil).
@@ -65,7 +66,7 @@ func newBenchUpdate(b *testing.B) *Service {
 func newBenchFindByLevel(b *testing.B) *Service {
 	ctrl := gomock.NewController(b)
 
-	r := NewMockRepository(ctrl)
+	r := ports.NewMockRepository(ctrl)
 	r.EXPECT().
 		FindConfigByLevel(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctx context.Context, cid, level, eventTypeID, orgID string, programID *int64) (ledger.Config, error) {
@@ -76,7 +77,7 @@ func newBenchFindByLevel(b *testing.B) *Service {
 		}).
 		AnyTimes()
 
-	tp := NewMockTopic(ctrl)
+	tp := ports.NewMockTopic(ctrl)
 	return New(r, tp)
 }
 
@@ -84,13 +85,13 @@ func newBenchFindByLevel(b *testing.B) *Service {
 func newBenchFindAll(b *testing.B, quant int) *Service {
 	ctrl := gomock.NewController(b)
 
-	r := NewMockRepository(ctrl)
+	r := ports.NewMockRepository(ctrl)
 	r.EXPECT().
 		FindAllConfigs(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(fakeSliceScripts(ledger.ProgramLevel, quant), nil).
 		AnyTimes()
 
-	tp := NewMockTopic(ctrl)
+	tp := ports.NewMockTopic(ctrl)
 	return New(r, tp)
 }
 

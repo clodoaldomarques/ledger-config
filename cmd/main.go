@@ -12,7 +12,7 @@ import (
 	"github.com/clodoaldomarques/core-sdk/pkg/otel"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
 	"github.com/clodoaldomarques/ledger-config/config"
-	"github.com/clodoaldomarques/ledger-config/internal/infra/rest/server"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/server"
 )
 
 func main() {

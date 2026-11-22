@@ -10,10 +10,10 @@ import (
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
 
-	"github.com/clodoaldomarques/ledger-config/internal/infra/db/dynamodb"
-	"github.com/clodoaldomarques/ledger-config/internal/infra/message"
-	"github.com/clodoaldomarques/ledger-config/internal/infra/rest/ledger"
-	"github.com/clodoaldomarques/ledger-config/internal/infra/rest/shared"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/shared"
 	"github.com/go-playground/validator"
 	"github.com/labstack/echo/v4"
 )

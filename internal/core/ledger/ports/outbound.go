@@ -1,13 +1,13 @@
-package ledger
+package ports
 
 import (
 	"context"
 
-	"github.com/clodoaldomarques/ledger-config/internal/domain/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
 	"github.com/clodoaldomarques/ledger-config/internal/domain/program"
 )
 
-//go:generate mockgen -source=interfaces.go -destination=mock.go -package=ledger
+//go:generate mockgen -source=outbound.go -destination=mock.go -package=ports
 type Repository interface {
 	SaveConfig(ctx context.Context, cid string, s ledger.Config) error
 	UpdateConfig(ctx context.Context, cid string, s ledger.Config) error

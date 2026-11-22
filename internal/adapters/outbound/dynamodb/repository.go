@@ -11,7 +11,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
-	"github.com/clodoaldomarques/ledger-config/internal/domain/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
 )
 
 type Repository struct {

@@ -7,16 +7,17 @@ import (
 
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
-	"github.com/clodoaldomarques/ledger-config/internal/domain/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 	"github.com/google/uuid"
 )
 
 type Service struct {
-	r Repository
-	t Topic
+	r ports.Repository
+	t ports.Topic
 }
 
-func New(r Repository, t Topic) *Service {
+func New(r ports.Repository, t ports.Topic) *Service {
 	return &Service{
 		r: r,
 		t: t,

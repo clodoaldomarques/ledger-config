@@ -3,7 +3,7 @@ package ledger
 import (
 	"time"
 
-	"github.com/clodoaldomarques/ledger-config/internal/domain/ledger"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
 )
 
 type ConfigResponse struct {
