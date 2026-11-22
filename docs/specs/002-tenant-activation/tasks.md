@@ -9,13 +9,13 @@
 ## Fase 1: Setup
 
 - [x] T001 Garantir seed `ledger-101` em `scripts/terraform/configs.tf`
-- [x] T002 [P] Registrar `POST /v1/ledger/org/activate` em `internal/infra/rest/server/server.go`
+- [x] T002 [P] Registrar `POST /v1/ledger/org/activate` em `internal/adapters/inbound/http/server/server.go`
 
 ## Fase 2: Fundacional
 
-- [x] T003 Reutilizar `FindAllConfigs`, `FindConfigByLevel` e `SaveConfig` em `internal/infra/db/dynamodb/repository.go`
-- [x] T004 [P] Definir `ErrOrgActivated` em `internal/application/ledger/errors.go`
-- [x] T005 [P] Definir DTO `PostOrgActivate` e validação em `internal/infra/rest/ledger/request.go`
+- [x] T003 Reutilizar `FindAllConfigs`, `FindConfigByLevel` e `SaveConfig` em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T004 [P] Definir `ErrOrgActivated` em `internal/core/ledger/application/errors.go`
+- [x] T005 [P] Definir DTO `PostOrgActivate` e validação em `internal/adapters/inbound/http/ledger/request.go`
 
 **Checkpoint**: dependências disponíveis para o caso de uso.
 
@@ -27,10 +27,10 @@
 
 **Teste independente**: `POST /v1/ledger/org/activate` com `{"org_id":"TENANT_A"}` → `200` com cópias.
 
-- [x] T006 [US1] Implementar `Service.ActivateTenant` em `internal/application/ledger/service.go`
-- [x] T007 [US1] Implementar handler `ActivateTenant` em `internal/infra/rest/ledger/handler.go`
-- [x] T008 [US1] Publicar evento para cada cópia em `internal/application/ledger/service.go`
-- [ ] T009 [US1] Adicionar teste unitário de sucesso com mock de repositório e tópico em `internal/application/ledger/service_test.go`
+- [x] T006 [US1] Implementar `Service.ActivateTenant` em `internal/core/ledger/application/service.go`
+- [x] T007 [US1] Implementar handler `ActivateTenant` em `internal/adapters/inbound/http/ledger/handler.go`
+- [x] T008 [US1] Publicar evento para cada cópia em `internal/core/ledger/application/service.go`
+- [ ] T009 [US1] Adicionar teste unitário de sucesso com mock de repositório e tópico em `internal/core/ledger/application/service_test.go`
 - [ ] T010 [US1] Adicionar teste de integração com LocalStack cobrindo o seed
 
 **Checkpoint**: ativação utilizável.
@@ -43,9 +43,9 @@
 
 **Teste independente**: ativar duas vezes e comparar a quantidade de itens no DynamoDB.
 
-- [x] T011 [US2] Verificar existência com `FindConfigByLevel` antes de salvar em `internal/application/ledger/service.go`
-- [ ] T012 [US2] Retornar `200` com lista vazia quando nada é criado em `internal/application/ledger/service.go`
-- [ ] T013 [US2] Adicionar teste de reativação em `internal/application/ledger/service_test.go`
+- [x] T011 [US2] Verificar existência com `FindConfigByLevel` antes de salvar em `internal/core/ledger/application/service.go`
+- [ ] T012 [US2] Retornar `200` com lista vazia quando nada é criado em `internal/core/ledger/application/service.go`
+- [ ] T013 [US2] Adicionar teste de reativação em `internal/core/ledger/application/service_test.go`
 
 **Checkpoint**: operação idempotente do ponto de vista de dados.
 
@@ -53,8 +53,8 @@
 
 ## Fase N: Polimento
 
-- [ ] T014 Padronizar `time.Now()` para UTC na cópia em `internal/application/ledger/service.go`
-- [ ] T015 Ignorar configurações modelo desabilitadas em `internal/application/ledger/service.go`
+- [ ] T014 Padronizar `time.Now()` para UTC na cópia em `internal/core/ledger/application/service.go`
+- [ ] T015 Ignorar configurações modelo desabilitadas em `internal/core/ledger/application/service.go`
 - [ ] T016 [P] Revisar `docs/specs/002-tenant-activation/` após as correções
 - [ ] T017 Rodar `go test ./...`, `go build ./...` e `go vet ./...`
 

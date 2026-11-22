@@ -36,7 +36,7 @@ Expor um CRUD de configurações de ledger com regras no domínio, persistência
 
 | Princípio | Situação | Evidência |
 |---|---|---|
-| I. Separação em camadas | Passa | Handler → Service → Domain; adapters em `internal/infra` |
+| I. Separação em camadas | Passa | Handler → Service → Domain; adapters em `internal/adapters` |
 | II. Domínio valida | Passa | `Config.Validate()`, `validateScript()` e `Script.Validate()` |
 | III. Configuração singleton | Passa | `config/config.go` |
 | IV. Observabilidade no request | Passa | Interceptadores em `server.routes()` e spans em todas as camadas |
@@ -61,17 +61,17 @@ docs/specs/001-config-lifecycle/
 cmd/main.go
 config/config.go
 internal/
-├── application/ledger/{service,interfaces,mock,errors}.go
-├── domain/ledger/{config,script,account,errors}.go
-├── infra/
-│   ├── db/dynamodb/{config,repository,types,errors}.go
-│   ├── message/{service,types}.go
-│   ├── rest/ledger/{handler,request,response}.go
-│   └── rest/server/server.go
+├── core/ledger/
+│   ├── application/{service,errors}.go
+│   ├── domain/{config,script,account,errors}.go
+│   └── ports/{inbound,outbound,mock}.go
+├── adapters/
+│   ├── inbound/http/{errors.go,ledger/,server/,shared/}
+│   └── outbound/{dynamodb/,sns/}
 scripts/terraform/{dynamo,configs,sns,sqs,provider}.tf
 ```
 
-**Decisão de estrutura**: monorepo Go único; casos de uso em `internal/application`, regras em `internal/domain`, transporte e adapters em `internal/infra`. Não há diretório `pkg` em uso.
+**Decisão de estrutura**: monorepo Go único; casos de uso em `internal/core/ledger/application`, regras em `internal/core/ledger/domain`, transporte e adapters em `internal/adapters`. Não há diretório `pkg` em uso.
 
 ## Complexidade Conhecida
 

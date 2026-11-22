@@ -2,7 +2,7 @@
 
 **Branch**: `002-tenant-activation` | **Data**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
-**Entrada**: especificação derivada de `internal/application/ledger/service.go`, `internal/infra/rest/ledger/handler.go` e `scripts/terraform/`.
+**Entrada**: especificação derivada de `internal/core/ledger/application/service.go`, `internal/adapters/inbound/http/ledger/handler.go` e `scripts/terraform/`.
 
 **Nota**: decisões já implementadas no código em `60095c7`.
 
@@ -57,13 +57,13 @@ docs/specs/002-tenant-activation/
 
 ```text
 internal/
-├── application/ledger/service.go          # ActivateTenant
-├── application/ledger/errors.go           # ErrOrgActivated
-├── infra/rest/ledger/handler.go           # ActivateTenant
-├── infra/rest/ledger/request.go           # PostOrgActivate
-├── infra/db/dynamodb/repository.go        # FindAllConfigs / SaveConfig
-├── infra/db/dynamodb/types.go             # buildFilters
-└── infra/message/service.go               # Emit
+├── core/ledger/application/service.go     # ActivateTenant
+├── core/ledger/application/errors.go      # ErrOrgActivated
+├── adapters/inbound/http/ledger/handler.go # ActivateTenant
+├── adapters/inbound/http/ledger/request.go # PostOrgActivate
+├── adapters/outbound/dynamodb/repository.go # FindAllConfigs / SaveConfig
+├── adapters/outbound/dynamodb/types.go    # buildFilters
+└── adapters/outbound/sns/service.go       # Emit
 scripts/terraform/configs.tf               # configuração modelo
 ```
 

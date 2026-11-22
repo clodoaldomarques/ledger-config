@@ -84,11 +84,11 @@
 - [x] T020 [US5] Remover `internal/infra/gringotts` e `ProgramAPI` neste repo
 - [x] T021 [US5] Remover `internal/domain/program` por ficar sem uso
 - [x] T022 [US5] Remover `GriphookIAUrl` de `config/config.go` e executar `go mod tidy`
-- [ ] T023 [US5] Buscar `gringotts`, `Griphook`, `ProgramAPI`, `ollama` neste repo e atualizar `AGENTS.md`, `docs/specs/platform.md` e documentação (documentação na Fase 6)
+- [x] T023 [US5] Buscar `gringotts`, `Griphook`, `ProgramAPI`, `ollama` neste repo e atualizar `AGENTS.md`, `docs/specs/platform.md` e documentação
 - [x] LC-022 Excluir `internal/infra/gringotts/{griphook,request,response}.go`
 - [x] LC-023 Excluir `ProgramAPI` de `outbound.go` e o pacote `internal/domain/program`
 - [x] LC-024 Remover `GriphookIAUrl` de `config/config.go`; rodar `go mod tidy` (remover `github.com/ollama/ollama`)
-- [ ] LC-025 Atualizar `AGENTS.md`, `docs/specs/platform.md` (linhas que citam Ollama e adapter não ligado) e planos `001`-`004` com os novos caminhos (Fase 6)
+- [x] LC-025 Atualizar `AGENTS.md`, `docs/specs/platform.md` (linhas que citam Ollama e adapter não ligado) e planos `001`-`004` com os novos caminhos
 
 **Checkpoint**: SC-006 satisfeito.
 
@@ -104,14 +104,16 @@
 
 ## Fase 6: Documentação e fechamento
 
-- [ ] T027 [P] Reescrever o Princípio I da constituição deste repo ("regra de dependência via portas") e atualizar versão/data
-- [ ] T028 [P] Atualizar `docs/specs/README.md`, `platform.md` e os planos `001`-`004` com os novos caminhos
-- [ ] T029 [P] Registrar a convenção arquitetural neste repo
-- [ ] T030 Rodar `go test ./...`, `go build ./...`, `go vet ./...`, `make arch-check`
-- [ ] T031 Validar a collection `docs/collections/Accounting-Scripts.postman_collection.json` contra LocalStack e conferir SC-001 a SC-007
-- [ ] LC-026 Reescrever Princípio I em `docs/specs/constitution.md`: "regra de dependência via portas"; atualizar versão e data
-- [ ] LC-027 Atualizar `docs/specs/README.md` com o novo caminho dos planos e o caráter prescritivo da spec 005
-- [ ] LC-028 Rodar verificação final: `go test ./...`, `go build ./...`, `go vet ./...`, `make arch-check`
+- [x] T027 [P] Reescrever o Princípio I da constituição deste repo ("regra de dependência via portas") e atualizar versão/data
+- [x] T028 [P] Atualizar `docs/specs/README.md`, `platform.md` e os planos `001`-`004` com os novos caminhos
+- [x] T029 [P] Registrar a convenção arquitetural neste repo
+- [x] T030 Rodar `go test ./...`, `go build ./...`, `go vet ./...`, `make arch-check`
+- [ ] T031 Validar a collection `docs/collections/Accounting-Scripts.postman_collection.json` contra LocalStack e conferir SC-001 a SC-007 (requer infra local; não executado nesta migração)
+- [x] LC-026 Reescrever Princípio I em `docs/specs/constitution.md`: "regra de dependência via portas"; atualizar versão e data
+- [x] LC-027 Atualizar `docs/specs/README.md` com o novo caminho dos planos e o caráter prescritivo da spec 005
+- [x] LC-028 Rodar verificação final: `go test ./...`, `go build ./...`, `go vet ./...`, `make arch-check`
+
+**Checkpoint**: códigos e documentos sincronizados; verificações offline verdes, incluindo sonda artificial que confirma SC-007 (`make arch-check` falha ao introduzir import proibido no core). T031/SC-005 depende de LocalStack e fica como validação manual opcional.
 
 ## Dependências e Ordem de Execução
 

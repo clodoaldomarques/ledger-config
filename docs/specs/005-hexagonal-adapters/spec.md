@@ -6,17 +6,17 @@
 
 **Repo**: `github.com/clodoaldomarques/ledger-config` (repo de referência da família ledger/balances)
 
-**Status**: Proposta — especificação **prescritiva** (estado desejado), ainda não implementada
+**Status**: Implementada neste repo (spec **prescritiva** convertida em código; Fase 5 e a collection Postman contra LocalStack permanecem como verificação opcional/diferida)
 
 **Entrada**: `docs/specs/constitution.md`, `docs/specs/platform.md`, specs `001`-`004`, `AGENTS.md` e engenharia reversa deste repo.
 
 > **Escopo**: esta é a spec 005 aplicada a `ledger-config`. Os IDs `US1`-`US5`, `FR-001`..`FR-014` e `SC-001`..`SC-007` são mantidos idênticos nos repos da família para rastreabilidade; o conteúdo abaixo descreve **somente este repo**. Nenhuma mudança de comportamento externo está autorizada.
 
-> **Diferença em relação às specs 001-004**: aquelas são espelhos descritivos do código em `main`. Esta é a primeira spec **prescritiva**: descreve o estado alvo e será considerada concluída quando o código e os documentos de apoio forem ajustados aqui.
+> **Diferença em relação às specs 001-004**: aquelas são espelhos descritivos do código em `main`. Esta foi a primeira spec **prescritiva**: descreveu o estado alvo e foi considerada concluída quando o código e os documentos de apoio foram ajustados aqui.
 
 ## Contexto e Motivação
 
-`ledger-config` já respeita a direção `domain ← application ← infra`, mas as portas vivem em `internal/application/ledger/interfaces.go` com nomes genéricos (`Repository`, `Topic`, `ProgramAPI`), os seis handlers de `internal/infra/rest/ledger` criam repositório e publicador a cada requisição, e a composição está espalhada entre handlers, `server.New()` e `cmd/main.go`. Além disso, `internal/infra/gringotts`, `internal/domain/program` e `GriphookIAUrl` nunca entram no fluxo de request.
+Antes da migração, `ledger-config` já respeitava a direção `domain ← application ← infra`, mas as portas viviam em `internal/application/ledger/interfaces.go` com nomes genéricos (`Repository`, `Topic`, `ProgramAPI`), os seis handlers de `internal/infra/rest/ledger` criavam repositório e publicador a cada requisição, e a composição estava espalhada entre handlers, `server.New()` e `cmd/main.go`. Além disso, `internal/infra/gringotts`, `internal/domain/program` e `GriphookIAUrl` nunca entravam no fluxo de request.
 
 Isso dificulta: (a) reusar os casos de uso em um segundo adaptador de entrada; (b) trocar DynamoDB/SNS sem tocar nas regras; (c) manter a mesma convenção dos demais repos ledger/balances; (d) verificar a regra de dependência automaticamente.
 

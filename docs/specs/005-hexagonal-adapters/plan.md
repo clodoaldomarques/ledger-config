@@ -4,7 +4,7 @@
 
 **Entrada**: [spec.md](spec.md), `docs/specs/constitution.md`, `docs/specs/platform.md`, specs `001`-`004` e a estrutura atual deste repo.
 
-**Nota**: este plano descreve trabalho **a executar** neste repo. `[x]` só deve ser usado após a implementação real, nunca por ter escrito a spec. Todo o conteúdo necessário está aqui e nos arquivos vizinhos deste diretório.
+**Nota**: este plano descreveu o trabalho executado neste repo; as fases 0-4 e 6 estão concluídas, e a Fase 5 permanece diferida. `[x]` em `tasks.md` só foi usado após a implementação real, nunca por ter escrito a spec. Todo o conteúdo necessário está aqui e nos arquivos vizinhos deste diretório.
 
 ## Resumo
 
@@ -20,9 +20,9 @@ Reorganizar o módulo Go de `ledger-config` para uma topologia hexagonal explíc
 
 **Testes unitários**: `go test ./...` (somente mocks/gomock, sem Docker/AWS/LocalStack); `TestMain` instala tracer noop. `make test` escreve `cover.out` e abre o HTML — não usar em checagens não interativas.
 
-**Benchmarks**: `internal/application/ledger/bench_test.go` — `BenchmarkCreateConfig_Success`, `BenchmarkUpdateConfig_Success`, `BenchmarkFindConfigByLevel_ProgramHit`, `BenchmarkFindAllConfigs`, `BenchmarkCreateConfig_Parallel`. Devem continuar compilando após o movimento.
+**Benchmarks**: `internal/core/ledger/application/bench_test.go` — `BenchmarkCreateConfig_Success`, `BenchmarkUpdateConfig_Success`, `BenchmarkFindConfigByLevel_ProgramHit`, `BenchmarkFindAllConfigs`, `BenchmarkCreateConfig_Parallel`. Continuam compilando após o movimento.
 
-**Mocks**: `go generate ./internal/application/ledger`; `mock.go` é gerado a partir de `interfaces.go` — editar a interface e regenerar, nunca editar o arquivo gerado.
+**Mocks**: `go generate ./internal/core/ledger/ports`; `mock.go` é gerado a partir de `outbound.go` — editar a porta e regenerar, nunca editar o arquivo gerado.
 
 **Plataforma alvo**: serviço HTTP em container (porta default 5000 via `APP_PORT`)
 
@@ -136,7 +136,8 @@ go vet ./...
 make arch-check
 
 # após o ajuste de imports nos testes
-go test ./internal/core/ledger/application -run TestService_CreateConfig -count=1
+go test ./internal/core/ledger/application -run TestService_CreateScript -count=1
+go test ./internal/core/ledger/application -run TestConfigUseCaseWithInMemoryPorts -count=1
 go generate ./internal/core/ledger/...
 go mod tidy
 

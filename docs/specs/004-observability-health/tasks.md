@@ -15,10 +15,10 @@
 ## Fase 2: Fundacional
 
 - [x] T004 Inicializar OTEL e tratar sinais em `cmd/main.go`
-- [x] T005 Registrar interceptadores de tracer, logger e métricas em `internal/infra/rest/server/server.go`
-- [x] T006 [P] Implementar `Health()` em `internal/infra/db/dynamodb/repository.go`
-- [x] T007 [P] Implementar `Health()` em `internal/infra/message/service.go`
-- [x] T008 Instalar tracer noop nos testes em `internal/application/ledger/service_test.go`
+- [x] T005 Registrar interceptadores de tracer, logger e métricas em `internal/adapters/inbound/http/server/server.go`
+- [x] T006 [P] Implementar `Health()` em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T007 [P] Implementar `Health()` em `internal/adapters/outbound/sns/service.go`
+- [x] T008 Instalar tracer noop nos testes em `internal/core/ledger/application/service_test.go`
 
 **Checkpoint**: instrumentação disponível para todas as rotas.
 
@@ -30,8 +30,8 @@
 
 **Teste independente**: `GET /health/live` → `200` sem corpo.
 
-- [x] T009 [US1] Registrar rota `GET /health/live` em `internal/infra/rest/server/server.go`
-- [x] T010 [US1] Implementar handler `Liveness` em `internal/infra/rest/server/server.go`
+- [x] T009 [US1] Registrar rota `GET /health/live` em `internal/adapters/inbound/http/server/server.go`
+- [x] T010 [US1] Implementar handler `Liveness` em `internal/adapters/inbound/http/server/server.go`
 - [ ] T011 [US1] Adicionar teste HTTP para o endpoint de liveness
 
 ---
@@ -42,8 +42,8 @@
 
 **Teste independente**: parar LocalStack e verificar `503` em `/health/ready`.
 
-- [x] T012 [US2] Registrar rota `GET /health/ready` em `internal/infra/rest/server/server.go`
-- [x] T013 [US2] Implementar verificação com contexto de 500 ms em `internal/infra/rest/server/server.go`
+- [x] T012 [US2] Registrar rota `GET /health/ready` em `internal/adapters/inbound/http/server/server.go`
+- [x] T013 [US2] Implementar verificação com contexto de 500 ms em `internal/adapters/inbound/http/server/server.go`
 - [x] T014 [US2] Configurar probes no deployment em `scripts/k8s/deployment.yaml`
 - [ ] T015 [US2] Adicionar testes com dependências simuladas falhando
 
@@ -57,8 +57,8 @@
 
 **Teste independente**: enviar `x-cid` e `x-tenant` e conferir os atributos do span.
 
-- [x] T016 [US3] Implementar `NewSpanFromContext` em `internal/infra/rest/ledger/handler.go`
-- [x] T017 [US3] Propagar `cid` para service, repositório e tópico em `internal/application/ledger/service.go`, `internal/infra/db/dynamodb/repository.go` e `internal/infra/message/service.go`
+- [x] T016 [US3] Implementar `NewSpanFromContext` em `internal/adapters/inbound/http/shared/span.go`
+- [x] T017 [US3] Propagar `cid` para service, repositório e tópico em `internal/core/ledger/application/service.go`, `internal/adapters/outbound/dynamodb/repository.go` e `internal/adapters/outbound/sns/service.go`
 - [x] T018 [US3] Implementar shutdown gracefully em `cmd/main.go`
 - [ ] T019 [US3] Validar formato dos headers antes de propagá-los
 
@@ -70,8 +70,8 @@
 
 **Teste independente**: chamar uma rota com coletor ativo e verificar dados no Prometheus/Zipkin.
 
-- [x] T020 [US4] Aplicar `otelecho.Interceptor()` a todas as rotas em `internal/infra/rest/server/server.go`
-- [x] T021 [US4] Registrar erros com `span.SetError` nos casos de uso em `internal/application/ledger/service.go`
+- [x] T020 [US4] Aplicar `otelecho.Interceptor()` a todas as rotas em `internal/adapters/inbound/http/server/server.go`
+- [x] T021 [US4] Registrar erros com `span.SetError` nos casos de uso em `internal/core/ledger/application/service.go`
 - [ ] T022 [US4] Configurar fallback noop quando o coletor não estiver disponível
 - [ ] T023 [US4] Adicionar workflow de CI com `go test ./...` e `go vet ./...`
 
@@ -81,7 +81,7 @@
 
 ## Fase N: Polimento
 
-- [ ] T024 Tornar o timeout de readiness configurável em `internal/infra/rest/server/server.go`
+- [ ] T024 Tornar o timeout de readiness configurável em `internal/adapters/inbound/http/server/server.go`
 - [ ] T025 [P] Atualizar `docs/specs/004-observability-health/` após as mudanças
 
 ## Dependências e Ordem de Execução

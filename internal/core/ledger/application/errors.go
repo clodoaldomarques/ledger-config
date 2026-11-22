@@ -2,8 +2,6 @@ package ledger
 
 import "fmt"
 
-
-
 type ErrDuplicatedAccount struct {
 	msg string
 }

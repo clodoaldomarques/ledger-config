@@ -13,7 +13,8 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 | Observabilidade | OpenTelemetry 1.47 (traces/métricas) e logger Zap do core-sdk |
 | Validação | `go-playground/validator` + validação manual no domínio |
 | Testes | `stretchr/testify`, `go.uber.org/mock` (mockgen), `bench_test.go` |
-| Outros | `google/uuid`, `ollama/api` (adapter não ligado) |
+| Arquitetura | Hexagonal: `internal/core/ledger` + `internal/adapters/{inbound,outbound}`; composição em `cmd/main.go` |
+| Outros | `google/uuid` |
 
 ## Configuração
 
@@ -57,9 +58,9 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 
 ```bash
 go test ./...                                     # suíte unitária, sem serviços externos
-go test ./internal/application/ledger -run TestService_CreateScript -count=1
+go test ./internal/core/ledger/application -run TestService_CreateScript -count=1
 make test                                         # grava cover.out e abre HTML no navegador
-go generate ./internal/application/ledger         # requer mockgen de go.uber.org/mock
+go generate ./internal/core/ledger/ports          # requer mockgen de go.uber.org/mock
 go build ./... && go vet ./...
 make bench-one name=BenchmarkCreateConfig_Success
 make arch-check                                   # guarda: core não importa adapters/infra
@@ -73,5 +74,5 @@ Não há workflow de CI, lint ou formatador configurado no repositório.
 - `UpdateConfig` publica no SNS o DTO da request (sem `config_id` e com `version` zerado) em vez da entidade atualizada.
 - `message.Config.Level` usa a tag JSON `event_id`; `ToScriptMessage` cria um slice com `len` e depois faz `append`, produzindo entradas zeradas no início.
 - `Service.EnableConfig` existe, mas não há rota HTTP que a exponha.
-- `internal/infra/gringotts` e a interface `ProgramAPI` não estão ligados ao fluxo de request.
-- Makefile e alvos de perfilagem citam `BenchmarkCreateEvent_*`; os benchmarks reais usam `BenchmarkCreateConfig_*`.
+- `tracer`/`logger` permanecem dentro dos casos de uso e do repositório; movê-los para decorators ficou para uma spec futura (spec 005, Fase 5).
+- Makefile e alvos de perfilagem citam `BenchmarkCreateEvent_*`; os benchmarks reais usam `BenchmarkCreateConfig_*` em `internal/core/ledger/application/bench_test.go`.

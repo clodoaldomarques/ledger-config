@@ -2,7 +2,7 @@
 
 **Branch**: `004-observability-health` | **Data**: 2026-11-21 | **Spec**: [spec.md](spec.md)
 
-**Entrada**: especificação derivada de `cmd/main.go`, `internal/infra/rest/server/server.go` e `scripts/docker/`.
+**Entrada**: especificação derivada de `cmd/main.go`, `internal/adapters/inbound/http/server/server.go` e `scripts/docker/`.
 
 **Nota**: decisões já implementadas no código em `60095c7`.
 
@@ -58,10 +58,10 @@ docs/specs/004-observability-health/
 ```text
 cmd/main.go                                  # otel.Start, sinais, shutdown
 config/config.go                             # APP_PORT
-internal/infra/rest/server/server.go         # rotas, interceptadores, probes
-internal/infra/rest/ledger/handler.go        # NewSpanFromContext
-internal/infra/db/dynamodb/repository.go     # Health()
-internal/infra/message/service.go            # Health()
+internal/adapters/inbound/http/server/server.go         # rotas, interceptadores, probes
+internal/adapters/inbound/http/shared/span.go          # NewSpanFromContext
+internal/adapters/outbound/dynamodb/repository.go     # Health()
+internal/adapters/outbound/sns/service.go            # Health()
 scripts/docker/otel/config.yaml
 scripts/docker/prometheus/prometheus.yml
 scripts/k8s/deployment.yaml                  # livenessProbe/readinessProbe

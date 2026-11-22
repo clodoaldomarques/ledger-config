@@ -1,6 +1,6 @@
 # Especificações do Ledger Config
 
-Specs geradas por **engenharia reversa** do código em `main` (commit `60095c7`, 2026-11-21). Elas descrevem o comportamento **atual**, não um estado desejado.
+Specs `001`-`004` geradas por **engenharia reversa** do código em `main` (commit `60095c7`, 2026-11-21), com caminhos atualizados após a spec `005`. A spec `005` foi **prescritiva** e agora descreve a arquitetura hexagonal já implementada neste repo.
 
 ## Estrutura
 
@@ -12,20 +12,20 @@ Specs geradas por **engenharia reversa** do código em `main` (commit `60095c7`,
 | `002-tenant-activation/` | Cópia das configurações `LEDGER` para um novo tenant |
 | `003-config-events/` | Publicação e contrato dos eventos SNS |
 | `004-observability-health/` | Liveness, readiness, tracing, métricas e logs |
-| `005-hexagonal-adapters/` | **Prescritiva**: migração dos 4 repos ledger/balances para portas e adapters |
+| `005-hexagonal-adapters/` | **Prescritiva → implementada**: portas, adapters e composition root neste repo |
 
-As specs `001`-`004` são espelhos do código atual; a `005` descreve um estado desejado e ainda não implementado. Cada repo da família mantém seu próprio bundle `005-hexagonal-adapters/{spec.md,plan.md,tasks.md}`, com os mesmos IDs `US1`-`US5`, `FR-001`..`FR-014` e `SC-001`..`SC-007`, sem depender de links externos.
+As specs `001`-`004` descrevem o comportamento funcional (com caminhos de código atualizados); a `005` registrou o estado alvo e foi concluída aqui. Cada repo da família mantém seu próprio bundle `005-hexagonal-adapters/{spec.md,plan.md,tasks.md}`, com os mesmos IDs `US1`-`US5`, `FR-001`..`FR-014` e `SC-001`..`SC-007`, sem depender de links externos.
 
 Cada funcionalidade segue o formato Spec Kit:
 
 - `spec.md` — cenários de usuário, requisitos funcionais (FR), entidades e critérios de sucesso (SC).
-- `plan.md` — decisões técnicas já presentes no código, estrutura de arquivos e complexidade conhecida.
-- `tasks.md` — sequência de implementação/reconstrução.
+- `plan.md` — decisões técnicas, estrutura de arquivos e complexidade conhecida.
+- `tasks.md` — sequência de implementação/reconstrução; em `005`, `[x]` indica tarefa concluída no código.
 
 ## Convenção das tarefas
 
-- `[x]` = comportamento **já implementado** no commit de referência.
-- `[ ]` = lacuna ou melhoria identificada na engenharia reversa (bug, teste ausente, código não ligado).
+- `[x]` = comportamento **implementado** (no commit de referência para `001`-`004`; na migração para `005`).
+- `[ ]` = lacuna ou melhoria identificada (bug conhecido, teste ausente, trabalho diferido).
 
 Os identificadores `US`, `FR`, `SC` e `T` seguem a nomenclatura do Spec Kit para permitir rastreabilidade entre spec, plano e tarefas.
 
@@ -36,4 +36,4 @@ Os identificadores `US`, `FR`, `SC` e `T` seguem a nomenclatura do Spec Kit para
 3. Compare `plan.md` com os arquivos citados.
 4. Use `tasks.md` para identificar o que foi implementado e o que ficou como exercício.
 
-As specs são um espelho do código: se o código mudar, atualize também estes arquivos.
+As specs devem acompanhar o código: se um caminho, porta ou comportamento mudar, atualize também estes arquivos e a constituição.

@@ -9,22 +9,20 @@ Ledger Config is a Go HTTP service that centralizes the ledger rules (scripts) u
 ## Architecture
 
 ```text
-cmd/                         entry point, graceful shutdown
-config/                      env-backed configuration singleton
+cmd/                                   composition root and graceful shutdown
+config/                                env-backed configuration singleton
 internal/
-  application/ledger/        business service, port interfaces, generated mocks
-  domain/ledger/             config/script entities and validation
-  domain/program/            program entity
-  infra/db/dynamodb/         ConfigTable repository
-  infra/message/             SNS publisher
-  infra/rest/server/         Echo router, middleware, health checks
-  infra/rest/ledger/         handlers and request/response DTOs
-  infra/gringotts/           Ollama client (currently unwired)
-scripts/                     Dockerfile, Terraform, k8s manifests, mockserver/OTEL/Prometheus config
-docs/                        Postman collection and C4 diagrams
+  core/ledger/domain/                  config/script entities and validation
+  core/ledger/application/             business service
+  core/ledger/ports/                   ConfigUseCase, ConfigRepository, ConfigEventPublisher, HealthChecker, mocks
+  adapters/inbound/http/               error mapper, Echo router, handlers, DTOs, x-cid/x-tenant
+  adapters/outbound/dynamodb/          ConfigTable repository and HealthChecker
+  adapters/outbound/sns/               SNS publisher and HealthChecker
+scripts/                               Dockerfile, Terraform, k8s manifests, arch-check, infra config
+docs/                                  Postman collection, C4 diagrams and specs
 ```
 
-Request flow: `cmd/main.go` → `server.New()` → `internal/infra/rest/ledger` handler → `internal/application/ledger.Service` → `internal/domain/ledger`. Adapters live under `internal/infra`. Handlers build a new DynamoDB repository and SNS publisher per request; there is no DI container.
+Request flow: `cmd/main.go` builds config, AWS clients, adapters, `application.Service` and the HTTP handler once; `internal/adapters/inbound/http/server` routes requests to `handler.CreateConfig` etc., which call the injected `ConfigUseCase` from `internal/core/ledger/ports`; the use case depends only on domain and ports. The DynamoDB and SNS adapters are created once at startup and closed on shutdown. `make arch-check` fails if `internal/core` imports adapters or infrastructure.
 
 Configurations have three levels: `platform` (team-owned), `tenant` (requires `org_id`) and `program` (requires `org_id` and `program_id`). A `processing_code` and at least one script are always required; each script needs a `flow` (`regular` or `migration`) and an `expression`.
 
@@ -107,9 +105,9 @@ Terraform (`scripts/terraform/`) creates the `ConfigTable` DynamoDB table (`org_
 
 ```bash
 go test ./...                                        # full suite; unit tests only, no external services needed
-go test ./internal/application/ledger -run TestService_CreateScript -count=1
+go test ./internal/core/ledger/application -run TestService_CreateScript -count=1
 make test                                            # coverage in cover.out, then opens HTML in a browser
-go generate ./internal/application/ledger            # regenerates mock.go (requires mockgen from go.uber.org/mock)
+go generate ./internal/core/ledger/ports             # regenerates mock.go (requires mockgen from go.uber.org/mock)
 make bench-one name=BenchmarkCreateConfig_Success
 make arch-check                                     # falha se internal/core importar adapters/infra
 ```
@@ -131,8 +129,8 @@ make destroy
 
 - Terraform is hardcoded to LocalStack at `192.168.67.2:30002`, while Compose publishes LocalStack on `localhost:4566`; `make terraform` waits for that IP before plan/apply. Adjust `scripts/terraform/provider.tf` for other environments.
 - The disable route declares `:config_id`, but `DisableConfig` reads `c.Param("script_id")`, so the config id is currently empty.
-- Makefile benchmark examples and profile targets still reference old `BenchmarkCreateEvent_*` names; see `internal/application/ledger/bench_test.go` for the current ones.
-- `internal/infra/gringotts` is not part of the request path yet.
+- Makefile benchmark examples and profile targets still reference old `BenchmarkCreateEvent_*` names; see `internal/core/ledger/application/bench_test.go` for the current ones.
+- `tracer`/`logger` still live inside the use cases and repository; moving them to decorators is deferred (spec 005, Fase 5).
 
 ## Author
 
