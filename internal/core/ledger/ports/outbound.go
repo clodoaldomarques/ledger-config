@@ -4,7 +4,6 @@ import (
 	"context"
 
 	ledger "github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
-	"github.com/clodoaldomarques/ledger-config/internal/domain/program"
 )
 
 //go:generate mockgen -source=outbound.go -destination=mock.go -package=ports
@@ -28,9 +27,4 @@ type ConfigEventPublisher interface {
 // HealthChecker é a porta consultada por /health/ready.
 type HealthChecker interface {
 	Health(ctx context.Context) error
-}
-
-type ProgramAPI interface {
-	FindProgramaByID(ctx context.Context, orgID string, programID int) (program.Program, error)
-	FindAllProgramaByOrgID(ctx context.Context, orgID string) ([]program.Program, error)
 }

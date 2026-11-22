@@ -13,7 +13,6 @@ type Config struct {
 	AwsAccessKeyID     string
 	AwsSecretAccessKey string
 	ConfigTopic        string
-	GriphookIAUrl      string
 }
 
 type Option func(*Config)

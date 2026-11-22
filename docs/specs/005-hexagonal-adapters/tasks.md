@@ -81,14 +81,14 @@
 
 ## Fase 4: Remoção de código morto
 
-- [ ] T020 [US5] Remover `internal/infra/gringotts` e `ProgramAPI` neste repo
-- [ ] T021 [US5] Remover `internal/domain/program` por ficar sem uso
-- [ ] T022 [US5] Remover `GriphookIAUrl` de `config/config.go` e executar `go mod tidy`
-- [ ] T023 [US5] Buscar `gringotts`, `Griphook`, `ProgramAPI`, `ollama` neste repo e atualizar `AGENTS.md`, `docs/specs/platform.md` e documentação
-- [ ] LC-022 Excluir `internal/infra/gringotts/{griphook,request,response}.go`
-- [ ] LC-023 Excluir `ProgramAPI` de `outbound.go` e o pacote `internal/domain/program`
-- [ ] LC-024 Remover `GriphookIAUrl` de `config/config.go`; rodar `go mod tidy` (remover `github.com/ollama/ollama`)
-- [ ] LC-025 Atualizar `AGENTS.md`, `docs/specs/platform.md` (linhas que citam Ollama e adapter não ligado) e planos `001`-`004` com os novos caminhos
+- [x] T020 [US5] Remover `internal/infra/gringotts` e `ProgramAPI` neste repo
+- [x] T021 [US5] Remover `internal/domain/program` por ficar sem uso
+- [x] T022 [US5] Remover `GriphookIAUrl` de `config/config.go` e executar `go mod tidy`
+- [ ] T023 [US5] Buscar `gringotts`, `Griphook`, `ProgramAPI`, `ollama` neste repo e atualizar `AGENTS.md`, `docs/specs/platform.md` e documentação (documentação na Fase 6)
+- [x] LC-022 Excluir `internal/infra/gringotts/{griphook,request,response}.go`
+- [x] LC-023 Excluir `ProgramAPI` de `outbound.go` e o pacote `internal/domain/program`
+- [x] LC-024 Remover `GriphookIAUrl` de `config/config.go`; rodar `go mod tidy` (remover `github.com/ollama/ollama`)
+- [ ] LC-025 Atualizar `AGENTS.md`, `docs/specs/platform.md` (linhas que citam Ollama e adapter não ligado) e planos `001`-`004` com os novos caminhos (Fase 6)
 
 **Checkpoint**: SC-006 satisfeito.
 
