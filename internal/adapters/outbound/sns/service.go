@@ -1,20 +1,19 @@
-package message
+package sns
 
 import (
 	"context"
 	"time"
 
-	"github.com/clodoaldomarques/core-sdk/pkg/aws/sns"
+	csns "github.com/clodoaldomarques/core-sdk/pkg/aws/sns"
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
-	"github.com/clodoaldomarques/ledger-config/config"
 	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/domain"
 	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 	"github.com/google/uuid"
 )
 
 type Topic struct {
-	p *sns.Publisher
+	p *csns.Publisher
 }
 
 var (
@@ -23,13 +22,8 @@ var (
 )
 
 // New recebe o publicador construído na raiz de composição.
-func New(p *sns.Publisher) *Topic {
+func New(p *csns.Publisher) *Topic {
 	return &Topic{p: p}
-}
-
-// New(ctx) é mantido apenas até a Fase 3 remover a composição dos handlers.
-func NewFromContext(ctx context.Context) *Topic {
-	return New(sns.NewPublisher(ctx, config.New()))
 }
 
 func (t Topic) Emit(ctx context.Context, cid string, c ledger.Config) error {
@@ -39,7 +33,7 @@ func (t Topic) Emit(ctx context.Context, cid string, c ledger.Config) error {
 	})
 	defer span.End()
 
-	evt := sns.Event{
+	evt := csns.Event{
 		EventID:   uuid.New(),
 		EventType: "ledger",
 		EventData: ToConfigMessage(c),

@@ -45,13 +45,13 @@
 
 - [x] T009 [P] Renomear portas de saída para nomes intencionais (`ConfigRepository`, `ConfigEventPublisher`, `HealthChecker`)
 - [x] T010 [P] Declarar a porta de entrada `ConfigUseCase` no core
-- [ ] T011 [P] Mudar construtores dos adapters para receber cliente/config em vez de chamar `config.New()` internamente (concluído na Fase 3)
+- [x] T011 [P] Mudar construtores dos adapters para receber cliente/config em vez de chamar `config.New()` internamente
 - [x] T012 [P] Regenerar mocks ao lado das portas e ajustar `service_test.go`/`bench_test.go`
 - [x] T013 [US1] Criar teste de contrato da porta com fake in-memory executando a mesma suíte do caso de uso
 - [x] LC-009 Renomear `Repository` → `ConfigRepository`, `Topic` → `ConfigEventPublisher` (portas)
 - [x] LC-010 Declarar `ConfigUseCase` com os 7 métodos públicos hoje em `Service` (`CreateConfig`, `UpdateConfig`, `DisableConfig`, `EnableConfig`, `ActivateTenant`, `FindConfigByLevel`, `FindAllConfigs`)
-- [ ] LC-011 Trocar `dynamodb.NewRepository()` por `dynamodb.New(client)`; mover `configure()` de `adapters/outbound/dynamodb/config.go` para a raiz de composição (concluído na Fase 3)
-- [ ] LC-012 Trocar `message.New(ctx)` por `sns.New(publisher)`; expor `Health()` via `HealthChecker` no core (concluído na Fase 3)
+- [x] LC-011 Trocar `dynamodb.NewRepository()` por `dynamodb.New(client)`; mover `configure()` de `adapters/outbound/dynamodb/config.go` para a raiz de composição
+- [x] LC-012 Trocar `message.New(ctx)` por `sns.New(publisher)`; expor `Health()` via `HealthChecker` no core
 - [x] LC-013 Definir `HealthChecker` no core e implementá-lo nos dois adapters
 - [x] LC-014 Criar teste de contrato das portas com fake in-memory (mesmos casos de `service_test.go`)
 
@@ -61,19 +61,19 @@
 
 ## Fase 3: Composition root e adaptadores de entrada
 
-- [ ] T014 [P] Mover a construção de adapters para `cmd/main.go` neste repo
-- [ ] T015 [US2][P] Transformar handlers em structs que recebem a porta de entrada; remover `NewRepository()`/`message.New()` dos handlers
-- [ ] T016 [US3][P] Injetar `HealthChecker` em `/health/ready`
-- [ ] T017 [US3] Centralizar o mapeador de erros de domínio para status HTTP no adaptador de entrada
-- [ ] T018 [US3] Garantir que `Close()` dos adapters seja chamado no graceful shutdown
-- [ ] T019 [US2] Adicionar teste de handler com fake da porta de entrada
-- [ ] LC-015 Em `cmd/main.go`: construir `config.New()`, `caws.NewCustomConfig`, cliente DynamoDB, `sns.NewPublisher`, adapters, `Service` e handlers
-- [ ] LC-016 Transformar os 6 handlers de funções soltas em métodos de `Handler{uc ConfigUseCase}`; remover as 12 chamadas a `NewRepository`/`New`
-- [ ] LC-017 Alterar `server.New()` para receber os handlers e o `HealthChecker`; remover imports de `dynamodb`/`message` do servidor
-- [ ] LC-018 Mover `NewSpanFromContext` de `handler.go` para `adapters/inbound/http/shared` (mantendo `x-cid`/`x-tenant`)
-- [ ] LC-019 Criar `adapters/inbound/http/errors.go` com o mapeador `400`/`404` usado hoje nos handlers
-- [ ] LC-020 Fechar adapters no graceful shutdown; preservar o comportamento dos `Close()` atuais
-- [ ] LC-021 Adicionar teste de handler com fake de `ConfigUseCase` (sem AWS)
+- [x] T014 [P] Mover a construção de adapters para `cmd/main.go` neste repo
+- [x] T015 [US2][P] Transformar handlers em structs que recebem a porta de entrada; remover `NewRepository()`/`message.New()` dos handlers
+- [x] T016 [US3][P] Injetar `HealthChecker` em `/health/ready`
+- [x] T017 [US3] Centralizar o mapeador de erros de domínio para status HTTP no adaptador de entrada
+- [x] T018 [US3] Garantir que `Close()` dos adapters seja chamado no graceful shutdown
+- [x] T019 [US2] Adicionar teste de handler com fake da porta de entrada
+- [x] LC-015 Em `cmd/main.go`: construir `config.New()`, `caws.NewCustomConfig`, cliente DynamoDB, `sns.NewPublisher`, adapters, `Service` e handlers
+- [x] LC-016 Transformar os 6 handlers de funções soltas em métodos de `Handler{uc ConfigUseCase}`; remover as 12 chamadas a `NewRepository`/`New`
+- [x] LC-017 Alterar `server.New()` para receber os handlers e o `HealthChecker`; remover imports de `dynamodb`/`message` do servidor
+- [x] LC-018 Mover `NewSpanFromContext` de `handler.go` para `adapters/inbound/http/shared` (mantendo `x-cid`/`x-tenant`)
+- [x] LC-019 Criar `adapters/inbound/http/errors.go` com o mapeador `400`/`404` usado hoje nos handlers
+- [x] LC-020 Fechar adapters no graceful shutdown; preservar o comportamento dos `Close()` atuais
+- [x] LC-021 Adicionar teste de handler com fake de `ConfigUseCase` (sem AWS)
 
 **Checkpoint**: SC-003 e SC-005; collection Postman inalterada.
 

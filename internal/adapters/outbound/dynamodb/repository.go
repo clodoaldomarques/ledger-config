@@ -33,11 +33,6 @@ func New(client *dynamodb.Client) *Repository {
 	}
 }
 
-// NewRepository é mantido apenas até a Fase 3 remover a composição dos handlers.
-func NewRepository() *Repository {
-	return New(dynamodb.NewFromConfig(configure()))
-}
-
 func (r Repository) SaveConfig(ctx context.Context, cid string, s ledger.Config) error {
 	span, ctx := tracer.NewSpanFromContext(ctx, "Repository::SaveConfig", map[string]any{
 		"cid":    cid,

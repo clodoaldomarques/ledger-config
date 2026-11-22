@@ -12,25 +12,26 @@ import (
 
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/ledger"
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/shared"
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
-	sns "github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 	"github.com/go-playground/validator"
 	"github.com/labstack/echo/v4"
 )
 
 type Server struct {
-	http *echo.Echo
+	http           *echo.Echo
+	healthCheckers []ports.HealthChecker
 }
 
-func New() *Server {
+func New(handler *ledger.Handler, healthCheckers ...ports.HealthChecker) *Server {
 	s := &Server{
-		http: echo.New(),
+		http:           echo.New(),
+		healthCheckers: healthCheckers,
 	}
-	s.routes()
+	s.routes(handler)
 	return s
 }
 
-func (s Server) routes() {
+func (s Server) routes(handler *ledger.Handler) {
 	s.http.Validator = &CustomValidator{validator: validator.New()}
 
 	// tracer interceptor
@@ -47,15 +48,14 @@ func (s Server) routes() {
 	s.http.GET("/health/ready", s.Readiness)
 
 	// Ledger handler
-	s.http.POST("/v1/ledger/config", ledger.CreateConfig)
-	s.http.PATCH("/v1/ledger/config/:config_id", ledger.UpdateConfig)
-	s.http.DELETE("/v1/ledger/config/:config_id/disable", ledger.DisableConfig)
+	s.http.POST("/v1/ledger/config", handler.CreateConfig)
+	s.http.PATCH("/v1/ledger/config/:config_id", handler.UpdateConfig)
+	s.http.DELETE("/v1/ledger/config/:config_id/disable", handler.DisableConfig)
 
-	s.http.GET("/v1/ledger/config/:event_type_id/:program_id", ledger.FindLedgerConfig)
-	s.http.GET("/v1/ledger/configs", ledger.FindAllLedgerConfig)
+	s.http.GET("/v1/ledger/config/:event_type_id/:program_id", handler.FindLedgerConfig)
+	s.http.GET("/v1/ledger/configs", handler.FindAllLedgerConfig)
 
-	s.http.POST("/v1/ledger/org/activate", ledger.ActivateTenant)
-
+	s.http.POST("/v1/ledger/org/activate", handler.ActivateTenant)
 }
 
 func (s Server) Start(port int) error {
@@ -66,25 +66,21 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	return s.http.Shutdown(ctx)
 }
 
-func (s *Server) Liveness(c echo.Context) error {
+func (s Server) Liveness(c echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-func (s *Server) Readiness(c echo.Context) error {
+func (s Server) Readiness(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(
 		c.Request().Context(),
 		500*time.Millisecond,
 	)
 	defer cancel()
 
-	err := dynamodb.NewRepository().Health(ctx)
-	if err != nil {
-		return c.NoContent(http.StatusServiceUnavailable)
-	}
-
-	err = sns.NewFromContext(ctx).Health(ctx)
-	if err != nil {
-		return c.NoContent(http.StatusServiceUnavailable)
+	for _, checker := range s.healthCheckers {
+		if err := checker.Health(ctx); err != nil {
+			return c.NoContent(http.StatusServiceUnavailable)
+		}
 	}
 
 	return c.NoContent(http.StatusOK)

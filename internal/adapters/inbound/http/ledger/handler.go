@@ -1,47 +1,45 @@
 package ledger
 
 import (
-	"context"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
+	httpadapter "github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http"
 	"github.com/clodoaldomarques/ledger-config/internal/adapters/inbound/http/shared"
-	"github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/dynamodb"
-	sns "github.com/clodoaldomarques/ledger-config/internal/adapters/outbound/sns"
-	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/application"
-	"github.com/google/uuid"
+	"github.com/clodoaldomarques/ledger-config/internal/core/ledger/ports"
 	"github.com/labstack/echo/v4"
 )
 
-func CreateConfig(c echo.Context) error {
-	span, ctx, cid, orgID := NewSpanFromContext(c, "Handler::CreateConfig")
+// Handler é o adaptador de entrada HTTP. Recebe a porta de entrada por
+// construtor e não conhece repositório, publicador ou configuração.
+type Handler struct {
+	uc ports.ConfigUseCase
+}
+
+func New(uc ports.ConfigUseCase) *Handler {
+	return &Handler{uc: uc}
+}
+
+func (h Handler) CreateConfig(c echo.Context) error {
+	span, ctx, cid, orgID := shared.NewSpanFromContext(c, "Handler::CreateConfig")
 	defer span.End()
-
-	r := dynamodb.NewRepository()
-	defer r.Close()
-
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
 
 	psr := new(PostConfigRequest)
 	if err := c.Bind(psr); err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
 	if err := psr.Validate(); err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
-	saved, err := s.CreateConfig(ctx, cid, psr.PostToEntity(orgID))
+	saved, err := h.uc.CreateConfig(ctx, cid, psr.PostToEntity(orgID))
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
 	resp := buildConfigResponse(saved)
@@ -49,19 +47,11 @@ func CreateConfig(c echo.Context) error {
 	return c.JSON(http.StatusCreated, resp)
 }
 
-func UpdateConfig(c echo.Context) error {
-	span, ctx, cid, orgID := NewSpanFromContext(c, "Handler::UpdateConfig")
+func (h Handler) UpdateConfig(c echo.Context) error {
+	span, ctx, cid, orgID := shared.NewSpanFromContext(c, "Handler::UpdateConfig")
 	defer span.End()
 
 	configID := c.Param("config_id")
-
-	r := dynamodb.NewRepository()
-	defer r.Close()
-
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
 
 	psr := new(PathScriptRequest)
 	if err := c.Bind(psr); err != nil {
@@ -71,13 +61,13 @@ func UpdateConfig(c echo.Context) error {
 
 	if err := psr.Validate(); err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
-	saved, err := s.UpdateConfig(ctx, cid, configID, psr.PatchToEntity(orgID))
+	saved, err := h.uc.UpdateConfig(ctx, cid, configID, psr.PatchToEntity(orgID))
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
 	resp := buildConfigResponse(saved)
@@ -85,40 +75,25 @@ func UpdateConfig(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
-func DisableConfig(c echo.Context) error {
-	span, ctx, cid, orgID := NewSpanFromContext(c, "Handler::DisableConfig")
+func (h Handler) DisableConfig(c echo.Context) error {
+	span, ctx, cid, orgID := shared.NewSpanFromContext(c, "Handler::DisableConfig")
 	defer span.End()
 
 	scriptID := c.Param("script_id")
-	r := dynamodb.NewRepository()
-	defer r.Close()
 
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
-
-	saved, err := s.DisableConfig(ctx, cid, orgID, scriptID)
+	saved, err := h.uc.DisableConfig(ctx, cid, orgID, scriptID)
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 	resp := buildConfigResponse(saved)
 
 	return c.JSON(http.StatusOK, resp)
 }
 
-func ActivateTenant(c echo.Context) error {
-	span, ctx, cid, _ := NewSpanFromContext(c, "Handler::ActivateTenant")
+func (h Handler) ActivateTenant(c echo.Context) error {
+	span, ctx, cid, _ := shared.NewSpanFromContext(c, "Handler::ActivateTenant")
 	defer span.End()
-
-	r := dynamodb.NewRepository()
-	defer r.Close()
-
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
 
 	poa := new(PostOrgActivate)
 	if err := c.Bind(poa); err != nil {
@@ -128,13 +103,13 @@ func ActivateTenant(c echo.Context) error {
 
 	if err := poa.Validate(); err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
-	saved, err := s.ActivateTenant(ctx, cid, poa.OrgID)
+	saved, err := h.uc.ActivateTenant(ctx, cid, poa.OrgID)
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
 	resp := make([]ConfigResponse, 0, len(saved))
@@ -146,8 +121,8 @@ func ActivateTenant(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
-func FindLedgerConfig(c echo.Context) error {
-	span, ctx, cid, orgID := NewSpanFromContext(c, "Handler::FindLedgerConfig")
+func (h Handler) FindLedgerConfig(c echo.Context) error {
+	span, ctx, cid, orgID := shared.NewSpanFromContext(c, "Handler::FindLedgerConfig")
 	defer span.End()
 
 	evtID := strings.ToUpper(c.Param("event_type_id"))
@@ -155,21 +130,13 @@ func FindLedgerConfig(c echo.Context) error {
 	prgID, err := strconv.ParseInt(c.Param("program_id"), 10, 64)
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusNotFound, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.NotFound(c, err)
 	}
 
-	r := dynamodb.NewRepository()
-	defer r.Close()
-
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
-
-	scr, err := s.FindConfigByLevel(ctx, cid, evtID, orgID, prgID)
+	scr, err := h.uc.FindConfigByLevel(ctx, cid, evtID, orgID, prgID)
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusNotFound, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.NotFound(c, err)
 	}
 
 	sr := buildConfigResponse(scr)
@@ -177,24 +144,16 @@ func FindLedgerConfig(c echo.Context) error {
 	return c.JSON(http.StatusOK, sr)
 }
 
-func FindAllLedgerConfig(c echo.Context) error {
-	span, ctx, cid, orgID := NewSpanFromContext(c, "Handler::FindAllLedgerConfig")
+func (h Handler) FindAllLedgerConfig(c echo.Context) error {
+	span, ctx, cid, orgID := shared.NewSpanFromContext(c, "Handler::FindAllLedgerConfig")
 	defer span.End()
-
-	r := dynamodb.NewRepository()
-	defer r.Close()
-
-	t := sns.NewFromContext(ctx)
-	defer t.Close(ctx)
-
-	s := ledger.New(r, t)
 
 	prgID := getProgramIDQueryParams(c)
 
-	scrs, err := s.FindAllConfigs(ctx, cid, orgID, prgID)
+	scrs, err := h.uc.FindAllConfigs(ctx, cid, orgID, prgID)
 	if err != nil {
 		span.SetError(err)
-		return c.JSON(http.StatusBadRequest, shared.ErrResponse{Message: err.Error()})
+		return httpadapter.BadRequest(c, err)
 	}
 
 	resp := make([]ConfigResponse, 0, len(scrs))
@@ -213,21 +172,4 @@ func getProgramIDQueryParams(c echo.Context) *int64 {
 		return nil
 	}
 	return &prgID
-}
-
-func NewSpanFromContext(e echo.Context, name string) (*tracer.TraceSpan, context.Context, string, string) {
-	ctx := e.Request().Context()
-	cid := e.Request().Header.Get("x-cid")
-	orgID := e.Request().Header.Get("x-tenant")
-
-	if cid == "" {
-		cid = uuid.NewString()
-	}
-
-	span, ctx := tracer.NewSpanFromContext(ctx, name, map[string]any{
-		"cid":    cid,
-		"org_id": orgID,
-	})
-
-	return span, ctx, cid, orgID
 }
