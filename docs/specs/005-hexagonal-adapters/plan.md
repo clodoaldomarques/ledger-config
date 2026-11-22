@@ -106,7 +106,7 @@ scripts/check-architecture.sh            # guarda de imports
 |---|---|---|
 | `tracer`/`logger` dentro do core | Já presentes; mover para decorators exigiria reescrever spans e testes | Manter e registrar como desvio; decorators em spec separada |
 | `config.New()` singleton | Comportamento atual documentado | Manter; apenas parar de chamá-lo dentro dos adapters |
-| Adapters de "por request" para "por processo" | Exige composição única na raiz | Confirmar thread safety de `sns.Publisher` e `dynamodb.Client` na Fase 3; se algum não for seguro, expor factory como porta |
+| Adapters de "por request" para "por processo" | Exige composição única na raiz | **Confirmado na Fase 0**: clientes AWS SDK v2 (`dynamodb.Client`, `sns.Client`) são seguros para uso concorrente; `core-sdk/sns.Publisher` guarda apenas `ctx`, cliente e ARN imutáveis e monta um `PublishInput` por chamada. `Repository`/`Topic` também não têm estado mutável. Compartilhar instâncias na raiz, sem factory |
 | Mover diretórios quebra todos os imports de uma vez | Mudança física | Fase 1 exclusivamente `git mv` + imports, com build verde antes de seguir |
 | Portas genéricas (`Repository`, `Topic`, `ProgramAPI`) | Nomes históricos | Renomear na Fase 2; aceitar quebra de imports internos |
 | Bugs catalogados nas specs 001/003 | Registrados como comportamento atual | Congelar; cada correção com sua própria spec |

@@ -111,6 +111,7 @@ go test ./internal/application/ledger -run TestService_CreateScript -count=1
 make test                                            # coverage in cover.out, then opens HTML in a browser
 go generate ./internal/application/ledger            # regenerates mock.go (requires mockgen from go.uber.org/mock)
 make bench-one name=BenchmarkCreateConfig_Success
+make arch-check                                     # falha se internal/core importar adapters/infra
 ```
 
 Other Make targets: `bench`, `bench-count`, `bench-baseline`, `bench-compare` (needs `benchstat`), `bench-parallel`, `profile-cpu`, `profile-mem`, `profile-trace`, `profile-clean`. There is no CI, lint or formatter configuration in the repository; use `go build ./...` / `go vet ./...` as additional checks.

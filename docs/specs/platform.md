@@ -62,6 +62,7 @@ make test                                         # grava cover.out e abre HTML 
 go generate ./internal/application/ledger         # requer mockgen de go.uber.org/mock
 go build ./... && go vet ./...
 make bench-one name=BenchmarkCreateConfig_Success
+make arch-check                                   # guarda: core não importa adapters/infra
 ```
 
 Não há workflow de CI, lint ou formatador configurado no repositório.
