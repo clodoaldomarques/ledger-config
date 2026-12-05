@@ -21,12 +21,13 @@
 
 ## Local infra and deploy
 
-- `make up` = `docker compose up -d` + `make terraform`; `make down` = `docker compose down -v` (deletes LocalStack data). `restart`/`reload` are destructive.
-- Compose provides LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin and Prometheus. `.env` points the app at `localhost:4566`, SNS topic `arn:aws:sns:us-east-1:000000000000:config-sns-topic`, OTEL at `localhost:4317`.
-- Terraform is hardcoded to LocalStack at `192.168.67.2:30002` (not compose's `localhost:4566`); `make terraform` blocks on `nc -z 192.168.67.2 30002` before plan/apply. Expect it to hang on a fresh machine.
-- `make apply`/`destroy` use `kubectl` on `scripts/k8s/`; the deployment requires an `aws-credentials` secret and image `clodoaldomarques/ledger-config:latest`. `make build`/`push` need `version=` (no default). The Docker image builds `./cmd` with Go 1.27.1 while `go.mod` says 1.26.1.
+- Docker standalone: `make up` / `make docker-up` = `docker compose up -d --build`, which starts the infra **and** the `ledger-config` service (image `clodoaldomarques/ledger-config:local`). `make down` / `make docker-down` = `docker compose down -v` (deletes LocalStack data). `docker-logs service=<name>` follows one service.
+- Compose provides LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin and Prometheus. `.env` is loaded via `env_file`; service-to-service overrides point the app at `localstack:4566` and `otel-collector:4317`.
+- `scripts/docker/localstack/init.sh` runs from LocalStack's `ready.d` hook and idempotently provisions `ConfigTable` (with `GSI-Index` and the `ledger-101` seed), `config-sns-topic`, `script-sqs-queue` and the SNS→SQS subscription. Docker mode therefore does not need Terraform.
+- Kubernetes: `make apply` still runs `make terraform` and then `kubectl apply -f scripts/k8s/`. Terraform is hardcoded to LocalStack at `192.168.67.2:30002` (not compose's `localhost:4566`); `make terraform` blocks on `nc -z 192.168.67.2 30002` before plan/apply. Expect it to hang on a fresh machine.
+- `scripts/k8s/configmap.yaml` now holds the non-secret env (`ledger-config-env`, mirroring `.env`); the deployment consumes it with `envFrom` and still requires the `aws-credentials` secret. `scripts/k8s/deployment.yaml` uses image `clodoaldomarques/ledger-config:latest`. `make build`/`push` need `version=` (no default). The Docker image builds `./cmd` with Go 1.27.1 while `go.mod` says 1.26.1.
 
 ## Repo quirks
 
-- `.gitignore` ignores `.env`, `.vscode/`, `docker-compose*.yml`, Terraform state/lock files and `cover.out`. Markdown files are tracked normally.
+- `.gitignore` ignores `.env` (but allows `.env.example`), `.vscode/`, `docker-compose*.yml`, Terraform state/lock files and `cover.out`. Markdown files are tracked normally.
 - Spec `005-hexagonal-adapters` is implemented in this branch; `docs/specs/005-hexagonal-adapters/tasks.md` tracks what is done and what was deferred (Fase 5 and the Postman run against LocalStack).

@@ -1,12 +1,18 @@
 api = ledger-config
 repository = clodoaldomarques
 
-up: 
-	docker compose up -d 
-	$(MAKE) terraform
+docker-up:
+	docker compose up -d --build
 
-down: 
+docker-down:
 	docker compose down -v
+
+docker-logs:
+	docker compose logs -f $(service)
+
+up: docker-up
+
+down: docker-down
 
 run:
 	export $$(cat .env | xargs) && go run cmd/main.go
@@ -24,7 +30,7 @@ publish: build push
 version:
 	docker images | grep $(api)
 
-restart: down up	
+restart: down up
 
 logs:
 	docker compose logs
@@ -36,10 +42,6 @@ terraform:
 	until nc -z 192.168.67.2 30002; do echo waiting for localstack; sleep 2; done;
 	terraform -chdir=scripts/terraform/ plan
 	terraform -chdir=scripts/terraform/ apply -auto-approve
-
-version:
-	docker images | grep $(api)
-
 
 apply: terraform
 	kubectl apply -f scripts/k8s/

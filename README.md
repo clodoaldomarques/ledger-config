@@ -66,7 +66,7 @@ Ready-to-use requests are in `docs/collections/Accounting-Scripts.postman_collec
 
 ## Configuration
 
-The binary does not load `.env` by itself. `make run` exports it before starting the app; the VS Code launch config uses it as `envFile`.
+The binary does not load `.env` by itself. Copie `.env.example` para `.env`; `make run` exporta esse arquivo antes de iniciar a app e o Compose o carrega via `env_file`. O VS Code launch config usa o mesmo arquivo como `envFile`.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -86,20 +86,25 @@ Requirements: Go (see `go.mod`; the Docker image uses Go 1.27.1), Docker with Co
 
 ```bash
 go mod download
-make run                         # exports .env, then: go run cmd/main.go
-```
-
-`go run ./cmd/...` also starts the service, but without loading `.env`.
-
-Local dependencies are declared in `docker-compose.yaml`: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411 and Prometheus 9090.
-
-```bash
-make up                          # docker compose up -d, then make terraform
+make up                          # docker compose up -d --build (infra + ledger-config)
 make logs
 make down                        # docker compose down -v (removes volumes)
 ```
 
-Terraform (`scripts/terraform/`) creates the `ConfigTable` DynamoDB table (`org_id` hash key, `config_id` range key, `GSI-Index` on `filters`), the `config-sns-topic` topic, a `script-sqs-queue` subscription and a seed config `ledger-101`.
+`make up` sobe tudo de forma unitária: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411, Prometheus 9090 e o container `ledger-config` na porta 5000. O `.env` é aplicado via `env_file` e sobrescrito com os nomes internos do Compose (`localstack:4566`, `otel-collector:4317`).
+
+No modo Docker, `scripts/docker/localstack/init.sh` provisiona de forma idempotente a tabela `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` em `filters`), o tópico `config-sns-topic`, a fila `script-sqs-queue`, a inscrição SNS→SQS e a configuração inicial `ledger-101`.
+
+Para rodar apenas a API no host:
+
+```bash
+docker compose up -d localstack mockserver otel-collector redis stackport zipkin prometheus
+make run                         # exports .env, then: go run cmd/main.go
+```
+
+`go run ./cmd/...` sem `make run` não carrega o `.env`.
+
+Terraform (`scripts/terraform/`) continua sendo o caminho do deploy Kubernetes (`make apply`); ele cria os mesmos recursos no LocalStack do Minikube.
 
 ## Tests and benchmarks
 
@@ -123,7 +128,7 @@ make apply                       # kubectl apply -f scripts/k8s/
 make destroy
 ```
 
-`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` (nodePort `31000`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` are destructive.
+`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` (nodePort `31000`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` are destructive.
 
 ## Known limitations
 
