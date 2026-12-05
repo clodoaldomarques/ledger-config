@@ -6,7 +6,7 @@
 
 **Status**: Rascunho (derivado do código em `60095c7`)
 
-**Entrada**: engenharia reversa de `cmd/main.go`, `internal/infra/rest/server/server.go`, `config/config.go` e `scripts/docker/`
+**Entrada**: engenharia reversa de `cmd/main.go`, `internal/adapters/inbound/http/server/server.go`, `config/config.go` e `scripts/docker/`
 
 ## Cenários de Usuário e Testes *(obrigatório)*
 

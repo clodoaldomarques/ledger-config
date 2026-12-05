@@ -1,12 +1,18 @@
 api = ledger-config
 repository = clodoaldomarques
 
-up: 
-	docker compose up -d 
-	$(MAKE) terraform
+docker-up:
+	docker compose up -d --build
 
-down: 
+docker-down:
 	docker compose down -v
+
+docker-logs:
+	docker compose logs -f $(service)
+
+up: docker-up
+
+down: docker-down
 
 run:
 	export $$(cat .env | xargs) && go run cmd/main.go
@@ -24,7 +30,7 @@ publish: build push
 version:
 	docker images | grep $(api)
 
-restart: down up	
+restart: down up
 
 logs:
 	docker compose logs
@@ -37,10 +43,6 @@ terraform:
 	terraform -chdir=scripts/terraform/ plan
 	terraform -chdir=scripts/terraform/ apply -auto-approve
 
-version:
-	docker images | grep $(api)
-
-
 apply: terraform
 	kubectl apply -f scripts/k8s/
 
@@ -51,6 +53,14 @@ destroy:
 
 reload: destroy apply
 
+
+# =============================================================================
+# Arquitetura
+# =============================================================================
+
+.PHONY: arch-check
+arch-check:
+	bash scripts/check-architecture.sh
 
 # =============================================================================
 # Testes

@@ -9,22 +9,20 @@ Ledger Config is a Go HTTP service that centralizes the ledger rules (scripts) u
 ## Architecture
 
 ```text
-cmd/                         entry point, graceful shutdown
-config/                      env-backed configuration singleton
+cmd/                                   composition root and graceful shutdown
+config/                                env-backed configuration singleton
 internal/
-  application/ledger/        business service, port interfaces, generated mocks
-  domain/ledger/             config/script entities and validation
-  domain/program/            program entity
-  infra/db/dynamodb/         ConfigTable repository
-  infra/message/             SNS publisher
-  infra/rest/server/         Echo router, middleware, health checks
-  infra/rest/ledger/         handlers and request/response DTOs
-  infra/gringotts/           Ollama client (currently unwired)
-scripts/                     Dockerfile, Terraform, k8s manifests, mockserver/OTEL/Prometheus config
-docs/                        Postman collection and C4 diagrams
+  core/ledger/domain/                  config/script entities and validation
+  core/ledger/application/             business service
+  core/ledger/ports/                   ConfigUseCase, ConfigRepository, ConfigEventPublisher, HealthChecker, mocks
+  adapters/inbound/http/               error mapper, Echo router, handlers, DTOs, x-cid/x-tenant
+  adapters/outbound/dynamodb/          ConfigTable repository and HealthChecker
+  adapters/outbound/sns/               SNS publisher and HealthChecker
+scripts/                               Dockerfile, Terraform, k8s manifests, arch-check, infra config
+docs/                                  Postman collection, C4 diagrams and specs
 ```
 
-Request flow: `cmd/main.go` → `server.New()` → `internal/infra/rest/ledger` handler → `internal/application/ledger.Service` → `internal/domain/ledger`. Adapters live under `internal/infra`. Handlers build a new DynamoDB repository and SNS publisher per request; there is no DI container.
+Request flow: `cmd/main.go` builds config, AWS clients, adapters, `application.Service` and the HTTP handler once; `internal/adapters/inbound/http/server` routes requests to `handler.CreateConfig` etc., which call the injected `ConfigUseCase` from `internal/core/ledger/ports`; the use case depends only on domain and ports. The DynamoDB and SNS adapters are created once at startup and closed on shutdown. `make arch-check` fails if `internal/core` imports adapters or infrastructure.
 
 Configurations have three levels: `platform` (team-owned), `tenant` (requires `org_id`) and `program` (requires `org_id` and `program_id`). A `processing_code` and at least one script are always required; each script needs a `flow` (`regular` or `migration`) and an `expression`.
 
@@ -68,7 +66,7 @@ Ready-to-use requests are in `docs/collections/Accounting-Scripts.postman_collec
 
 ## Configuration
 
-The binary does not load `.env` by itself. `make run` exports it before starting the app; the VS Code launch config uses it as `envFile`.
+The binary does not load `.env` by itself. Copie `.env.example` para `.env`; `make run` exporta esse arquivo antes de iniciar a app e o Compose o carrega via `env_file`. O VS Code launch config usa o mesmo arquivo como `envFile`.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -88,29 +86,35 @@ Requirements: Go (see `go.mod`; the Docker image uses Go 1.27.1), Docker with Co
 
 ```bash
 go mod download
-make run                         # exports .env, then: go run cmd/main.go
-```
-
-`go run ./cmd/...` also starts the service, but without loading `.env`.
-
-Local dependencies are declared in `docker-compose.yaml`: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411 and Prometheus 9090.
-
-```bash
-make up                          # docker compose up -d, then make terraform
+make up                          # docker compose up -d --build (infra + ledger-config)
 make logs
 make down                        # docker compose down -v (removes volumes)
 ```
 
-Terraform (`scripts/terraform/`) creates the `ConfigTable` DynamoDB table (`org_id` hash key, `config_id` range key, `GSI-Index` on `filters`), the `config-sns-topic` topic, a `script-sqs-queue` subscription and a seed config `ledger-101`.
+`make up` sobe tudo de forma unitária: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411, Prometheus 9090 e o container `ledger-config` na porta 5000. O `.env` é aplicado via `env_file` e sobrescrito com os nomes internos do Compose (`localstack:4566`, `otel-collector:4317`).
+
+No modo Docker, `scripts/docker/localstack/init.sh` provisiona de forma idempotente a tabela `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` em `filters`), o tópico `config-sns-topic`, a fila `script-sqs-queue`, a inscrição SNS→SQS e a configuração inicial `ledger-101`.
+
+Para rodar apenas a API no host:
+
+```bash
+docker compose up -d localstack mockserver otel-collector redis stackport zipkin prometheus
+make run                         # exports .env, then: go run cmd/main.go
+```
+
+`go run ./cmd/...` sem `make run` não carrega o `.env`.
+
+Terraform (`scripts/terraform/`) continua sendo o caminho do deploy Kubernetes (`make apply`); ele cria os mesmos recursos no LocalStack do Minikube.
 
 ## Tests and benchmarks
 
 ```bash
 go test ./...                                        # full suite; unit tests only, no external services needed
-go test ./internal/application/ledger -run TestService_CreateScript -count=1
+go test ./internal/core/ledger/application -run TestService_CreateScript -count=1
 make test                                            # coverage in cover.out, then opens HTML in a browser
-go generate ./internal/application/ledger            # regenerates mock.go (requires mockgen from go.uber.org/mock)
+go generate ./internal/core/ledger/ports             # regenerates mock.go (requires mockgen from go.uber.org/mock)
 make bench-one name=BenchmarkCreateConfig_Success
+make arch-check                                     # falha se internal/core importar adapters/infra
 ```
 
 Other Make targets: `bench`, `bench-count`, `bench-baseline`, `bench-compare` (needs `benchstat`), `bench-parallel`, `profile-cpu`, `profile-mem`, `profile-trace`, `profile-clean`. There is no CI, lint or formatter configuration in the repository; use `go build ./...` / `go vet ./...` as additional checks.
@@ -124,14 +128,14 @@ make apply                       # kubectl apply -f scripts/k8s/
 make destroy
 ```
 
-`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` (nodePort `31000`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` are destructive.
+`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` (nodePort `31000`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` are destructive.
 
 ## Known limitations
 
 - Terraform is hardcoded to LocalStack at `192.168.67.2:30002`, while Compose publishes LocalStack on `localhost:4566`; `make terraform` waits for that IP before plan/apply. Adjust `scripts/terraform/provider.tf` for other environments.
 - The disable route declares `:config_id`, but `DisableConfig` reads `c.Param("script_id")`, so the config id is currently empty.
-- Makefile benchmark examples and profile targets still reference old `BenchmarkCreateEvent_*` names; see `internal/application/ledger/bench_test.go` for the current ones.
-- `internal/infra/gringotts` is not part of the request path yet.
+- Makefile benchmark examples and profile targets still reference old `BenchmarkCreateEvent_*` names; see `internal/core/ledger/application/bench_test.go` for the current ones.
+- `tracer`/`logger` still live inside the use cases and repository; moving them to decorators is deferred (spec 005, Fase 5).
 
 ## Author
 

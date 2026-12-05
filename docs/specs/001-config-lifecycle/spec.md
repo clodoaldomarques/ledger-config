@@ -6,7 +6,7 @@
 
 **Status**: Rascunho (derivado do código em `60095c7`)
 
-**Entrada**: engenharia reversa de `internal/application/ledger`, `internal/domain/ledger`, `internal/infra/db/dynamodb` e `internal/infra/rest/`
+**Entrada**: engenharia reversa de `internal/core/ledger/application`, `internal/core/ledger/domain`, `internal/adapters/outbound/dynamodb` e `internal/adapters/inbound/http/`
 
 ## Cenários de Usuário e Testes *(obrigatório)*
 

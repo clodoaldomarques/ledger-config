@@ -29,27 +29,11 @@ spec:
             limits: 
               cpu: "1000m"     
               memory: "512Mi"  
-          env:
-            - name: AWS_ADDRESS
-              value: "http://localstack:4566"
-            - name: AWS_ACCESS_KEY_ID
-              valueFrom:
-                 secretKeyRef:
-                   name: aws-credentials
-                   key: AWS_ACCESS_KEY_ID 
-            - name: AWS_SECRET_ACCESS_KEY
-              valueFrom:
-                 secretKeyRef:
-                   name: aws-credentials
-                   key: AWS_SECRET_ACCESS_KEY 
-            - name: AWS_REGION
-              value: "us-east-1"
-            - name: CONFIG_SNS_TOPIC
-              value: arn:aws:sns:us-east-1:000000000000:config-sns-topic              
-            - name: OTEL_EXPORTER_OTLP_ENDPOINT
-              value: "otel:4317"
-            - name: OTEL_SERVICE_NAME
-              value: "ledger-config"
+          envFrom:
+            - configMapRef:
+                name: ledger-config-env
+            - secretRef:
+                name: aws-credentials
           ports:
             - name: ledger-config
               containerPort: 5000

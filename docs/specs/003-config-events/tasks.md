@@ -13,10 +13,10 @@
 
 ## Fase 2: Fundacional
 
-- [x] T003 Definir porta `Topic` em `internal/application/ledger/interfaces.go`
-- [x] T004 [P] Gerar `MockTopic` via `go generate ./internal/application/ledger`
-- [x] T005 [P] Implementar contrato de mensagem em `internal/infra/message/types.go`
-- [x] T006 Implementar publicador `message.New` em `internal/infra/message/service.go`
+- [x] T003 Definir porta `ConfigEventPublisher` em `internal/core/ledger/ports/outbound.go`
+- [x] T004 [P] Gerar `MockConfigEventPublisher` via `go generate ./internal/core/ledger/ports`
+- [x] T005 [P] Implementar contrato de mensagem em `internal/adapters/outbound/sns/types.go`
+- [x] T006 Implementar publicador `sns.New` em `internal/adapters/outbound/sns/service.go`
 
 **Checkpoint**: publicador disponível para os casos de uso.
 
@@ -26,13 +26,13 @@
 
 **Objetivo**: toda mutação gera evento.
 
-**Teste independente**: mockar `Topic` e executar criação, atualização, desativação e ativação.
+**Teste independente**: mockar `ConfigEventPublisher` e executar criação, atualização, desativação e ativação.
 
-- [x] T007 [US1] Emitir evento em `Service.CreateConfig` em `internal/application/ledger/service.go`
-- [x] T008 [US1] Emitir evento em `Service.UpdateConfig`, `DisableConfig`, `EnableConfig` e `ActivateTenant` em `internal/application/ledger/service.go`
-- [x] T009 [US1] Propagar erro de `Emit` para o handler em `internal/application/ledger/service.go`
-- [x] T010 [US1] Cobrir publicação com `MockTopic` em `internal/application/ledger/service_test.go`
-- [ ] T011 [US1] Definir comportamento de retry/outbox para falha de SNS em `internal/application/ledger/service.go`
+- [x] T007 [US1] Emitir evento em `Service.CreateConfig` em `internal/core/ledger/application/service.go`
+- [x] T008 [US1] Emitir evento em `Service.UpdateConfig`, `DisableConfig`, `EnableConfig` e `ActivateTenant` em `internal/core/ledger/application/service.go`
+- [x] T009 [US1] Propagar erro de `Emit` para o handler em `internal/core/ledger/application/service.go`
+- [x] T010 [US1] Cobrir publicação com `MockConfigEventPublisher` em `internal/core/ledger/application/service_test.go`
+- [ ] T011 [US1] Definir comportamento de retry/outbox para falha de SNS em `internal/core/ledger/application/service.go`
 
 **Checkpoint**: eventos sendo publicados.
 
@@ -44,11 +44,11 @@
 
 **Teste independente**: serializar `ConfigMessage` e comparar com o contrato esperado.
 
-- [x] T012 [US2] Construir envelope com `EventID`, `EventType` e `EventDate` em `internal/infra/message/service.go`
-- [x] T013 [US2] Converter Config, Script e Account em `internal/infra/message/types.go`
-- [ ] T014 [US2] Corrigir tag JSON do nível de `event_id` para `level` em `internal/infra/message/types.go`
-- [ ] T015 [US2] Corrigir `make`/`append` em `ToScriptMessage` em `internal/infra/message/types.go`
-- [ ] T016 [US2] Adicionar teste de serialização em `internal/infra/message/types_test.go`
+- [x] T012 [US2] Construir envelope com `EventID`, `EventType` e `EventDate` em `internal/adapters/outbound/sns/service.go`
+- [x] T013 [US2] Converter Config, Script e Account em `internal/adapters/outbound/sns/types.go`
+- [ ] T014 [US2] Corrigir tag JSON do nível de `event_id` para `level` em `internal/adapters/outbound/sns/types.go`
+- [ ] T015 [US2] Corrigir `make`/`append` em `ToScriptMessage` em `internal/adapters/outbound/sns/types.go`
+- [ ] T016 [US2] Adicionar teste de serialização em `internal/adapters/outbound/sns/types_test.go`
 
 **Checkpoint**: contrato validado.
 

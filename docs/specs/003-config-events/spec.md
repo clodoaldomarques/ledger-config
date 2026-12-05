@@ -6,7 +6,7 @@
 
 **Status**: Rascunho (derivado do código em `60095c7`)
 
-**Entrada**: engenharia reversa de `internal/infra/message/`, `internal/application/ledger/interfaces.go` e `scripts/terraform/sns.tf`
+**Entrada**: engenharia reversa de `internal/adapters/outbound/sns/`, `internal/core/ledger/ports/outbound.go` e `scripts/terraform/sns.tf`
 
 ## Cenários de Usuário e Testes *(obrigatório)*
 
@@ -47,7 +47,7 @@ Um consumidor precisa interpretar o conteúdo publicado sem conhecer o modelo in
 
 ### Casos Limite
 
-- `message.New(ctx)` é criado por request e fechado com `defer`; o fechamento apenas registra log.
+- `sns.New(publisher)` é criado uma vez na raiz de composição e fechado no graceful shutdown; o fechamento apenas registra log.
 - `CONFIG_SNS_TOPIC` vazio faz com que o publicador não tenha ARN válida; não há validação explícita na inicialização.
 - Erros de publicação são propagados para o handler como erro de caso de uso, não como erro 5xx.
 - Não há outbox, retry ou idempotency key própria; o `EventID` é gerado a cada publicação.
@@ -61,7 +61,7 @@ Um consumidor precisa interpretar o conteúdo publicado sem conhecer o modelo in
 - **FR-003**: O sistema DEVE incluir `cid`, identificador UUID, tipo `ledger` e data no envelope.
 - **FR-004**: O sistema DEVE converter a entidade de domínio para o contrato de mensagem antes de publicar.
 - **FR-005**: O sistema DEVE propagar falhas de publicação ao chamador.
-- **FR-006**: O sistema DEVE expor a publicação como porta `Topic` para permitir mocks nos testes.
+- **FR-006**: O sistema DEVE expor a publicação como porta `ConfigEventPublisher` para permitir mocks nos testes.
 - **FR-007**: O sistema DEVE corrigir a tag JSON do nível para `level`.
 - **FR-008**: O sistema DEVE gerar a lista de scripts sem entradas zeradas.
 
@@ -70,7 +70,7 @@ Um consumidor precisa interpretar o conteúdo publicado sem conhecer o modelo in
 - **Event**: envelope com `event_id`, `event_type`, `event_data`, `event_date`.
 - **ConfigMessage**: representação serializável de `Config`.
 - **ScriptMessage / AccountMessage**: representações serializáveis de `Script` e `Account`.
-- **Topic**: porta `Emit(ctx, cid, config)` implementada por `message.Topic`.
+- **ConfigEventPublisher**: porta `Emit(ctx, cid, config)` implementada por `sns.Topic`.
 
 ## Critérios de Sucesso *(obrigatório)*
 

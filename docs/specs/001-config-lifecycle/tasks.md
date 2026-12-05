@@ -27,15 +27,15 @@
 **Objetivo**: camadas compartilhadas por todos os casos de uso.
 
 - [x] T006 [P] Implementar singleton de ambiente em `config/config.go`
-- [x] T007 [P] Implementar entidades e validação em `internal/domain/ledger/{config,script,account}.go`
-- [x] T008 [P] Implementar `buildFilters`/`buildAllQuery` em `internal/infra/db/dynamodb/types.go`
-- [x] T009 Implementar repositório DynamoDB em `internal/infra/db/dynamodb/repository.go`
-- [x] T010 Declarar portas `Repository`, `Topic`, `ProgramAPI` em `internal/application/ledger/interfaces.go`
-- [x] T011 [P] Gerar mocks com `go generate ./internal/application/ledger` em `internal/application/ledger/mock.go`
-- [x] T012 [P] Registrar rotas e interceptadores em `internal/infra/rest/server/server.go`
-- [x] T013 Implementar leitura de `x-cid`/`x-tenant` em `internal/infra/rest/ledger/handler.go`
-- [x] T014 [P] Implementar DTOs de request/response em `internal/infra/rest/ledger/{request,response}.go`
-- [x] T015 Implementar publicador SNS em `internal/infra/message/{service,types}.go`
+- [x] T007 [P] Implementar entidades e validação em `internal/core/ledger/domain/{config,script,account}.go`
+- [x] T008 [P] Implementar `buildFilters`/`buildAllQuery` em `internal/adapters/outbound/dynamodb/types.go`
+- [x] T009 Implementar repositório DynamoDB em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T010 Declarar portas `ConfigRepository`, `ConfigEventPublisher` (`ProgramAPI` removida na spec 005) em `internal/core/ledger/ports/outbound.go`
+- [x] T011 [P] Gerar mocks com `go generate ./internal/core/ledger/ports` em `internal/core/ledger/ports/mock.go`
+- [x] T012 [P] Registrar rotas e interceptadores em `internal/adapters/inbound/http/server/server.go`
+- [x] T013 Implementar leitura de `x-cid`/`x-tenant` em `internal/adapters/inbound/http/ledger/handler.go`
+- [x] T014 [P] Implementar DTOs de request/response em `internal/adapters/inbound/http/ledger/{request,response}.go`
+- [x] T015 Implementar publicador SNS em `internal/adapters/outbound/sns/{service,types}.go`
 
 **Checkpoint**: base pronta; stories podem ser implementadas em paralelo.
 
@@ -47,11 +47,11 @@
 
 **Teste independente**: `POST /v1/ledger/config` com `x-tenant` e payload válido → `201`.
 
-- [x] T016 [US1] Implementar `Service.CreateConfig` em `internal/application/ledger/service.go`
-- [x] T017 [US1] Implementar handler `CreateConfig` em `internal/infra/rest/ledger/handler.go`
-- [x] T018 [US1] Cobrir sucesso, duplicata, falha de validação e falha de repositório em `internal/application/ledger/service_test.go`
+- [x] T016 [US1] Implementar `Service.CreateConfig` em `internal/core/ledger/application/service.go`
+- [x] T017 [US1] Implementar handler `CreateConfig` em `internal/adapters/inbound/http/ledger/handler.go`
+- [x] T018 [US1] Cobrir sucesso, duplicata, falha de validação e falha de repositório em `internal/core/ledger/application/service_test.go`
 - [ ] T019 [US1] Adicionar teste de integração com LocalStack para gravação + publicação
-- [ ] T020 [US1] Substituir erro de duplicata em texto por erro tipado em `internal/application/ledger/errors.go`
+- [ ] T020 [US1] Substituir erro de duplicata em texto por erro tipado em `internal/core/ledger/application/errors.go`
 
 **Checkpoint**: criação funcionando de forma independente.
 
@@ -63,10 +63,10 @@
 
 **Teste independente**: semear configurações nos dois níveis e consultar a rota de busca.
 
-- [x] T021 [US2] Implementar `FindConfigByLevel` em `internal/application/ledger/service.go`
-- [x] T022 [US2] Implementar consulta GSI em `internal/infra/db/dynamodb/repository.go`
-- [x] T023 [US2] Implementar handler `FindLedgerConfig` em `internal/infra/rest/ledger/handler.go`
-- [x] T024 [US2] Cobrir precedência, fallback e `404` em `internal/application/ledger/service_test.go`
+- [x] T021 [US2] Implementar `FindConfigByLevel` em `internal/core/ledger/application/service.go`
+- [x] T022 [US2] Implementar consulta GSI em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T023 [US2] Implementar handler `FindLedgerConfig` em `internal/adapters/inbound/http/ledger/handler.go`
+- [x] T024 [US2] Cobrir precedência, fallback e `404` em `internal/core/ledger/application/service_test.go`
 
 **Checkpoint**: consulta utilizável isoladamente.
 
@@ -78,9 +78,9 @@
 
 **Teste independente**: semear configurações de dois tenants e listar com um deles no header.
 
-- [x] T025 [US3] Implementar `FindAllConfigs` em `internal/application/ledger/service.go`
-- [x] T026 [US3] Implementar queries com/sem prefixo de programa em `internal/infra/db/dynamodb/repository.go`
-- [x] T027 [US3] Implementar handler `FindAllLedgerConfig` em `internal/infra/rest/ledger/handler.go`
+- [x] T025 [US3] Implementar `FindAllConfigs` em `internal/core/ledger/application/service.go`
+- [x] T026 [US3] Implementar queries com/sem prefixo de programa em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T027 [US3] Implementar handler `FindAllLedgerConfig` em `internal/adapters/inbound/http/ledger/handler.go`
 - [ ] T028 [US3] Retornar lista vazia com `200` em vez de `ErrConfigNotFound`
 
 **Checkpoint**: listagem validada.
@@ -93,13 +93,13 @@
 
 **Teste independente**: criar, atualizar e desativar uma configuração; conferir `version`.
 
-- [x] T029 [US4] Implementar `UpdateConfig` e `DisableConfig` em `internal/application/ledger/service.go`
-- [x] T030 [US4] Implementar handlers `UpdateConfig`/`DisableConfig` em `internal/infra/rest/ledger/handler.go`
-- [x] T031 [US4] Implementar `UpdateItem` com expressão dinâmica em `internal/infra/db/dynamodb/repository.go`
-- [x] T032 [US4] Cobrir atualização e desativação em `internal/application/ledger/service_test.go`
-- [ ] T033 [US4] Corrigir `c.Param("script_id")` para `config_id` em `internal/infra/rest/ledger/handler.go`
-- [ ] T034 [US4] Publicar a entidade `saved` no update em `internal/application/ledger/service.go`
-- [ ] T035 [US4] Expor `EnableConfig` por rota HTTP em `internal/infra/rest/server/server.go`
+- [x] T029 [US4] Implementar `UpdateConfig` e `DisableConfig` em `internal/core/ledger/application/service.go`
+- [x] T030 [US4] Implementar handlers `UpdateConfig`/`DisableConfig` em `internal/adapters/inbound/http/ledger/handler.go`
+- [x] T031 [US4] Implementar `UpdateItem` com expressão dinâmica em `internal/adapters/outbound/dynamodb/repository.go`
+- [x] T032 [US4] Cobrir atualização e desativação em `internal/core/ledger/application/service_test.go`
+- [ ] T033 [US4] Corrigir `c.Param("script_id")` para `config_id` em `internal/adapters/inbound/http/ledger/handler.go`
+- [ ] T034 [US4] Publicar a entidade `saved` no update em `internal/core/ledger/application/service.go`
+- [ ] T035 [US4] Expor `EnableConfig` por rota HTTP em `internal/adapters/inbound/http/server/server.go`
 
 **Checkpoint**: ciclo de vida completo; lacunas marcadas permanecem como exercício.
 
