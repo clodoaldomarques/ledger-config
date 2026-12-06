@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/clodoaldomarques/core-sdk/pkg/auth"
 	otelecho "github.com/clodoaldomarques/core-sdk/pkg/otel/echo"
 	"github.com/clodoaldomarques/core-sdk/pkg/otel/tracer"
 	"github.com/clodoaldomarques/core-sdk/pkg/zap/logger"
@@ -42,6 +43,13 @@ func (s Server) routes(handler *ledger.Handler) {
 
 	// custom metrics interceptor
 	s.http.Use(otelecho.Interceptor())
+
+	// auth interceptor: exige o tenant injetado pelo gateway e impede que um
+	// org_id no body aponte para outro tenant (ex.: /v1/ledger/org/activate).
+	s.http.Use(auth.InterceptorWithConfig(auth.InterceptorConfig{
+		TenantBodyField: "org_id",
+		SkipPaths:       []string{"/health/live", "/health/ready"},
+	}))
 
 	// Health
 	s.http.GET("/health/live", s.Liveness)
