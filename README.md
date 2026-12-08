@@ -82,7 +82,7 @@ The binary does not load `.env` by itself. Copie `.env.example` para `.env`; `ma
 
 ## Local development
 
-Requirements: Go (see `go.mod`; the Docker image uses Go 1.27.1), Docker with Compose, Make. Terraform and `kubectl` are only needed for infrastructure and deploy; `netcat` (`nc`) is used by `make terraform`.
+Requirements: Go (see `go.mod`; the Docker image uses Go 1.27.1), Docker with Compose, Make. `kubectl` is needed for deploy; Terraform and `netcat` (`nc`) are only needed if you run the reference `make terraform` target.
 
 ```bash
 go mod download
@@ -104,7 +104,7 @@ make run                         # exports .env, then: go run cmd/main.go
 
 `go run ./cmd/...` sem `make run` não carrega o `.env`.
 
-Terraform (`scripts/terraform/`) continua sendo o caminho do deploy Kubernetes (`make apply`); ele cria os mesmos recursos no LocalStack do Minikube.
+No laboratório, os recursos do LocalStack (`ConfigTable`, tópicos e filas) são provisionados pelo `infra-local` (`make provision`, parte de `make up`). `make apply` neste repo apenas aplica `scripts/k8s/`; o Terraform em `scripts/terraform/` fica como referência para AWS real.
 
 ## Tests and benchmarks
 
@@ -128,11 +128,11 @@ make apply                       # kubectl apply -f scripts/k8s/
 make destroy
 ```
 
-`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/v1/ledger/config` and `/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` are destructive.
+`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/v1/ledger/config` and `/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
 
 ## Known limitations
 
-- Terraform is hardcoded to LocalStack at `192.168.67.2:30002`, while Compose publishes LocalStack on `localhost:4566`; `make terraform` waits for that IP before plan/apply. Adjust `scripts/terraform/provider.tf` for other environments.
+- The reference Terraform is hardcoded to LocalStack at `192.168.67.2:30002` and is not part of the lab flow; use `infra-local`'s `make provision` instead. Adjust `scripts/terraform/provider.tf` only for real AWS.
 - The disable route declares `:config_id`, but `DisableConfig` reads `c.Param("script_id")`, so the config id is currently empty.
 - Makefile benchmark examples and profile targets still reference old `BenchmarkCreateEvent_*` names; see `internal/core/ledger/application/bench_test.go` for the current ones.
 - `tracer`/`logger` still live inside the use cases and repository; moving them to decorators is deferred (spec 005, Fase 5).
