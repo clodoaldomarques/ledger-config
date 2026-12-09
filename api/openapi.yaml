@@ -1,0 +1,527 @@
+openapi: 3.1.0
+info:
+  title: Ledger Config API
+  version: 1.0.0-as-is
+  summary: Configurações de lançamentos por tenant, programa e tipo de evento.
+  description: >-
+    Contrato HTTP derivado de docs/specs/001-config-lifecycle e dos handlers em
+    internal/adapters/inbound/http/ledger. Todos os endpoints de negócio passam
+    pelo Kong, que valida o JWT e injeta x-tenant. Erros de negócio usam o
+    envelope {"message": "..."}.
+  contact:
+    name: Clodoaldo Marques
+    url: https://github.com/clodoaldomarques/ledger-config
+servers:
+  - url: http://localhost:30080
+    description: Kong do laboratório (JWT na borda; injeta x-tenant)
+  - url: http://localhost:5000
+    description: Serviço direto (make run; requer x-tenant)
+security:
+  - bearerAuth: []
+tags:
+  - name: health
+    description: Probes do Kubernetes; não são roteadas pelo Kong
+  - name: config
+    description: Ciclo de vida das configurações
+  - name: tenant
+    description: Ativação de um tenant a partir do tenant LEDGER
+paths:
+  /health/live:
+    get:
+      tags:
+        - health
+      operationId: liveness
+      summary: Verifica se o processo está ativo
+      security: []
+      responses:
+        '200':
+          description: Processo ativo, sem corpo
+  /health/ready:
+    get:
+      tags:
+        - health
+      operationId: readiness
+      summary: Verifica as dependências
+      description: Consulta os health checkers injetados com timeout de 500 ms.
+      security: []
+      responses:
+        '200':
+          description: Dependências disponíveis, sem corpo
+        '503':
+          description: Pelo menos uma dependência indisponível
+  /v1/ledger/config:
+    post:
+      tags:
+        - config
+      operationId: createConfig
+      summary: Cria uma configuração
+      description: >-
+        Cria a configuração para o tenant de x-tenant. O processing_code é
+        convertido para maiúsculas; created_at, updated_at, version e enable são
+        definidos pelo servidor.
+      parameters:
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostConfigRequest'
+            example:
+              level: program
+              processing_code: '101'
+              program_id: 401
+              description: Compra a vista
+              scripts:
+                - script_id: 101
+                  flow: regular
+                  description: Compra a vista - Cartão
+                  expression: Amounts.amount + Fees.iof
+                  debit_account:
+                    number: '12345'
+                    description: Conta de débito
+                  credit_account:
+                    number: '67890'
+                    description: Conta de crédito
+      responses:
+        '201':
+          description: Configuração criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/ledger/config/{config_id}:
+    patch:
+      tags:
+        - config
+      operationId: updateConfig
+      summary: Atualiza a descrição e os scripts de uma configuração
+      description: >-
+        O corpo não altera level, processing_code nem program_id; esses campos
+        continuam os da configuração existente. enable é opcional.
+      parameters:
+        - $ref: '#/components/parameters/ConfigId'
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchConfigRequest'
+            example:
+              description: Compra a vista - revisada
+              enable: true
+              scripts:
+                - script_id: 101
+                  flow: regular
+                  description: Compra a vista - Cartão
+                  expression: Amounts.amount + Fees.iof
+      responses:
+        '200':
+          description: Configuração atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/ledger/config/{config_id}/disable:
+    delete:
+      tags:
+        - config
+      operationId: disableConfig
+      summary: Desativa uma configuração
+      description: >-
+        Comportamento atual: a rota declara config_id, mas o handler lê o
+        parâmetro script_id, que não existe na rota; a chamada tende a falhar
+        com 400 até a correção. Documentado como bug conhecido, não como
+        contrato desejado.
+      parameters:
+        - $ref: '#/components/parameters/ConfigId'
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Configuração desativada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/ledger/config/{event_type_id}/{program_id}:
+    get:
+      tags:
+        - config
+      operationId: findConfig
+      summary: Busca a configuração aplicável a um evento
+      description: >-
+        event_type_id é convertido para maiúsculas e comparado ao
+        processing_code; a busca considera o tenant e o nível da configuração.
+      parameters:
+        - name: event_type_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: '101'
+        - name: program_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 401
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Configuração encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Configuração não encontrada ou program_id inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: config not found
+  /v1/ledger/configs:
+    get:
+      tags:
+        - config
+      operationId: listConfigs
+      summary: Lista as configurações do tenant
+      description: >-
+        O filtro program_id é opcional; valores não numéricos são ignorados e a
+        listagem volta sem filtro.
+      parameters:
+        - name: program_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+          example: 401
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Configurações do tenant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/ledger/org/activate:
+    post:
+      tags:
+        - tenant
+      operationId: activateTenant
+      summary: Copia as configurações do tenant LEDGER para outro tenant
+      description: >-
+        O org_id do corpo precisa ser igual ao x-tenant injetado pelo Kong,
+        caso contrário o interceptor responde 403.
+      parameters:
+        - $ref: '#/components/parameters/XTenant'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateTenantRequest'
+            example:
+              org_id: TN-12345678
+      responses:
+        '200':
+          description: Configurações copiadas para o tenant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Token emitido pelo auth-api. O Kong valida iss/exp e injeta x-tenant a
+        partir do consumidor; não envie x-tenant manualmente pela borda.
+  parameters:
+    XTenant:
+      name: x-tenant
+      in: header
+      required: false
+      description: >-
+        Tenant confiável. O Kong o injeta a partir do JWT e remove o valor
+        enviado pelo cliente. Ao chamar o serviço direto, é obrigatório.
+      schema:
+        type: string
+      example: TN-12345678
+    CorrelationId:
+      name: x-cid
+      in: header
+      required: false
+      description: Correlation id; quando ausente, o servidor gera um UUID.
+      schema:
+        type: string
+        format: uuid
+    ConfigId:
+      name: config_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      example: 9f1d3c5a-7b2e-4c8a-9d10-123456789abc
+  responses:
+    BadRequest:
+      description: Corpo inválido ou regra de negócio violada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            invalidLevel:
+              value:
+                message: invalid level
+            validation:
+              value:
+                message: scripts is required
+    Unauthorized:
+      description: x-tenant ausente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: missing tenant
+    Forbidden:
+      description: x-tenant diverge do org_id do corpo
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            message: tenant mismatch
+  schemas:
+    PostConfigRequest:
+      type: object
+      required:
+        - level
+        - processing_code
+        - description
+        - scripts
+      properties:
+        level:
+          type: string
+          enum:
+            - tenant
+            - program
+        processing_code:
+          type: string
+          description: Convertido para maiúsculas antes de persistir.
+          example: '101'
+        program_id:
+          type: integer
+          format: int64
+          description: Obrigatório na prática para level=program.
+          example: 401
+        description:
+          type: string
+        accounts:
+          type: array
+          description: Aceito pelo DTO, mas não persistido pela implementação atual.
+          items:
+            $ref: '#/components/schemas/Account'
+        scripts:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Script'
+        enable:
+          type: boolean
+          description: Aceito pelo DTO, mas a criação sempre grava enable=true.
+    PatchConfigRequest:
+      type: object
+      required:
+        - description
+        - scripts
+      properties:
+        description:
+          type: string
+        scripts:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Script'
+        enable:
+          type: boolean
+    Script:
+      type: object
+      required:
+        - script_id
+        - flow
+        - description
+        - expression
+      properties:
+        script_id:
+          type: integer
+          format: int64
+          example: 101
+        flow:
+          type: string
+          enum:
+            - regular
+            - migration
+          description: >-
+            A implementação valida apenas que não está vazio; o enum documenta os
+            valores esperados pelo domínio.
+        description:
+          type: string
+        amount_name:
+          type: string
+          description: Aceito pelo DTO, mas não mapeado para a entidade.
+        expression:
+          type: string
+          description: Expressão avaliada com Amounts/Fees pelo ledger-events.
+          example: Amounts.amount + Fees.iof
+        debit_account:
+          $ref: '#/components/schemas/Account'
+        credit_account:
+          $ref: '#/components/schemas/Account'
+    Account:
+      type: object
+      required:
+        - number
+        - description
+      properties:
+        number:
+          type: string
+        description:
+          type: string
+        cosif:
+          type: string
+    ActivateTenantRequest:
+      type: object
+      required:
+        - org_id
+      properties:
+        org_id:
+          type: string
+          example: TN-12345678
+    ConfigResponse:
+      type: object
+      required:
+        - config_id
+        - level
+        - processing_code
+        - org_id
+        - description
+        - scripts
+        - enable
+        - created_at
+        - updated_at
+        - version
+      properties:
+        config_id:
+          type: string
+          format: uuid
+        level:
+          type: string
+          enum:
+            - tenant
+            - program
+        processing_code:
+          type: string
+        org_id:
+          type: string
+        program_id:
+          type: integer
+          format: int64
+          description: Presente apenas quando maior que zero.
+        description:
+          type: string
+        scripts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScriptResponse'
+        enable:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+    ScriptResponse:
+      type: object
+      required:
+        - script_id
+        - flow
+        - description
+      properties:
+        script_id:
+          type: integer
+          format: int64
+        flow:
+          type: string
+        description:
+          type: string
+        expression:
+          type: string
+          description: Omitido quando vazio.
+        debit_account:
+          $ref: '#/components/schemas/Account'
+        credit_account:
+          $ref: '#/components/schemas/Account'
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
