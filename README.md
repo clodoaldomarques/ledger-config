@@ -62,7 +62,8 @@ Example create body:
 }
 ```
 
-Ready-to-use requests are in `docs/collections/Accounting-Scripts.postman_collection.json`.
+Postman collections are generated from `api/openapi.yaml` and published to the
+workspace by `infra-local/scripts/postman/` — no collection JSON is committed.
 
 ## Configuration
 
