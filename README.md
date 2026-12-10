@@ -129,7 +129,7 @@ make apply                       # kubectl apply -f scripts/k8s/
 make destroy
 ```
 
-`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/v1/ledger/config` and `/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
+`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/ledger-config/v1/ledger/config` and `/ledger-config/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
 
 ## Known limitations
 
