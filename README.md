@@ -123,13 +123,11 @@ Other Make targets: `bench`, `bench-count`, `bench-baseline`, `bench-compare` (n
 ## Deploy
 
 ```bash
-make build version=<tag>         # builds scripts/docker/api/Dockerfile
-make push version=<tag>
 make apply                       # kubectl apply -f scripts/k8s/
 make destroy
 ```
 
-`make publish version=<tag>` runs build + push. The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/ledger-config/v1/ledger/config` and `/ledger-config/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
+The image is built and published to Docker Hub by GitHub Actions (`.github/workflows/ci.yml`). The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/ledger-config/v1/ledger/config` and `/ledger-config/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
 
 ## Known limitations
 

@@ -52,7 +52,7 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 
 ## Deploy
 
-`make build version=<tag>` constrói a imagem com `scripts/docker/api/Dockerfile`; `make push` envia as tags `<tag>` e `latest`; `make apply` aplica `scripts/k8s/`. Os manifests usam a imagem `clodoaldomarques/ledger-config:latest`, Service `LoadBalancer` na porta 5000 (nodePort 31000) e exigem o secret `aws-credentials`. `make destroy` remove os recursos.
+A imagem é construída e publicada no Docker Hub pelo GitHub Actions usando `scripts/docker/api/Dockerfile`; `make apply` aplica `scripts/k8s/`. Os manifests usam a imagem `clodoaldomarques/ledger-config:latest`, Service `LoadBalancer` na porta 5000 (nodePort 31000) e exigem o secret `aws-credentials`. `make destroy` remove os recursos.
 
 ## Verificação
 
