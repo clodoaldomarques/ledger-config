@@ -94,7 +94,7 @@ make down                        # docker compose down -v (removes volumes)
 
 `make up` sobe tudo de forma unitária: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411, Prometheus 9090 e o container `ledger-config` na porta 5000. O `.env` é aplicado via `env_file` e sobrescrito com os nomes internos do Compose (`localstack:4566`, `otel-collector:4317`).
 
-No modo Docker, `scripts/docker/localstack/init.sh` provisiona de forma idempotente a tabela `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` em `filters`), o tópico `config-sns-topic`, a fila `script-sqs-queue`, a inscrição SNS→SQS e a configuração inicial `ledger-101`.
+No modo Docker, `scripts/docker/localstack/init.sh` provisiona de forma idempotente a tabela `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` em `filters`), o tópico `config-sns-topic`, a fila `script-sqs-queue`, a inscrição SNS→SQS e as configurações iniciais `ledger-101` (fluxo legado) e `ledger-201..203` (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`).
 
 Para rodar apenas a API no host:
 
@@ -128,6 +128,10 @@ make destroy
 ```
 
 The image is built and published to Docker Hub by GitHub Actions (`.github/workflows/ci.yml`). The manifests deploy image `clodoaldomarques/ledger-config:latest`, expose port `5000` as `ClusterIP` (reached through the Kong gateway in `infra-local` at `/ledger-config/v1/ledger/config` and `/ledger-config/v1/ledger/org`), read non-secret settings from ConfigMap `ledger-config-env` (`envFrom`), and require a Kubernetes secret named `aws-credentials`. `make restart` and `make reload` recreate only the Kubernetes resources.
+
+## Versioning
+
+This repository follows Semantic Versioning. The current release is `v1.1.0`, which adds the `ledger-201..203` test seeds for balance-keyed processing (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`) and aligns the LocalStack and Terraform definitions. Tag pushes build and publish `clodoaldomarques/ledger-config:<version>`, while `main` publishes `latest`. The OpenAPI contract in `api/openapi.yaml` uses the same version.
 
 ## Known limitations
 

@@ -28,6 +28,12 @@ awslocal dynamodb create-table \
     }
   ]' >/dev/null 2>&1 || true
 
+put_config_item() {
+  local item="$1" config_id="$2"
+  awslocal dynamodb put-item --table-name "$TABLE_NAME" --item "$item" >/dev/null
+  echo "localstack-init: ConfigTable $config_id ok"
+}
+
 # Configuração platform inicial, equivalente à criada pelo Terraform.
 ITEM="$(cat <<'JSON'
 {
@@ -58,7 +64,46 @@ ITEM="$(cat <<'JSON'
 }
 JSON
 )"
-awslocal dynamodb put-item --table-name "$TABLE_NAME" --item "$ITEM" >/dev/null
+put_config_item "$ITEM" "ledger-101"
+
+# Configs de teste para as chaves de saldo emitidas pela balances-api.
+seed_balance_config_item() {
+  local code="$1" balance="$2" description="$3" item
+  item="$(cat <<JSON
+{
+  "config_id": {"S": "ledger-$code"},
+  "filters": {"S": "TENANT#LEDGER#PROGRAMID#0000#EVENTTYPEID#$code"},
+  "org_id": {"S": "LEDGER"},
+  "description": {"S": "$description"},
+  "level": {"S": "platform"},
+  "enable": {"BOOL": true},
+  "version": {"N": "3"},
+  "processing_code": {"S": "$code"},
+  "created_at": {"S": "2026-01-01T00:00:00Z"},
+  "updated_at": {"S": "2026-01-01T00:00:00Z"},
+  "scripts": {"L": [
+    {"M": {
+      "expression": {"S": "Amounts.$balance"},
+      "script_id": {"N": "$code"},
+      "description": {"S": "$description - regular"},
+      "flow": {"S": "regular"}
+    }},
+    {"M": {
+      "expression": {"S": "Amounts.$balance"},
+      "script_id": {"N": "$code"},
+      "description": {"S": "$description - migration"},
+      "flow": {"S": "migration"}
+    }}
+  ]}
+}
+JSON
+)"
+  put_config_item "$item" "ledger-$code"
+}
+
+seed_balance_config_item "201" "available" "Saldo disponível"
+seed_balance_config_item "202" "savings" "Saldo poupança"
+seed_balance_config_item "203" "blocked" "Saldo bloqueado"
 
 TOPIC_ARN="$(awslocal sns create-topic --name config-sns-topic --query TopicArn --output text)"
 QUEUE_URL="$(awslocal sqs create-queue --queue-name script-sqs-queue --query QueueUrl --output text)"
