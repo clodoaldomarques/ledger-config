@@ -24,7 +24,7 @@ docs/                                  Postman collection, C4 diagrams and specs
 
 Request flow: `cmd/main.go` builds config, AWS clients, adapters, `application.Service` and the HTTP handler once; `internal/adapters/inbound/http/server` routes requests to `handler.CreateConfig` etc., which call the injected `ConfigUseCase` from `internal/core/ledger/ports`; the use case depends only on domain and ports. The DynamoDB and SNS adapters are created once at startup and closed on shutdown. `make arch-check` fails if `internal/core` imports adapters or infrastructure.
 
-Configurations have three levels: `platform` (team-owned), `tenant` (requires `org_id`) and `program` (requires `org_id` and `program_id`). A `processing_code` and at least one script are always required; each script needs a `flow` (`regular` or `migration`) and an `expression`.
+Configurations have three levels: `platform` (team-owned), `tenant` (requires `org_id`) and `program` (requires `org_id` and `program_id`). A `processing_code` and at least one script are always required; each script needs a `flow` (`regular`, `balances` or `migration`) and an `expression`. The `flow` matches the event `producer`, allowing the same `processing_code` to have different calculations per origin.
 
 ## HTTP API
 
@@ -131,7 +131,7 @@ The image is built and published to Docker Hub by GitHub Actions (`.github/workf
 
 ## Versioning
 
-This repository follows Semantic Versioning. The current release is `v1.1.0`, which adds the `ledger-201..203` test seeds for balance-keyed processing (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`) and aligns the LocalStack and Terraform definitions. Tag pushes build and publish `clodoaldomarques/ledger-config:<version>`, while `main` publishes `latest`. The OpenAPI contract in `api/openapi.yaml` uses the same version.
+This repository follows Semantic Versioning. The first public release was `v1.0.0`; `v1.1.0` added the `ledger-201..203` test seeds for balance-keyed processing (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`) and aligned the LocalStack and Terraform definitions. The current release is `v1.2.0`, which adds the `balances` script flow to configuration validation, LocalStack seeds and Terraform definitions. Tag pushes build and publish `clodoaldomarques/ledger-config:<version>`, while `main` publishes `latest`. The OpenAPI contract in `api/openapi.yaml` uses the same version.
 
 ## Known limitations
 

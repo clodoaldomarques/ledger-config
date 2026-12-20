@@ -107,7 +107,7 @@ Um operador altera descrição/scripts de uma configuração ou a desativa sem e
 ### Entidades Principais
 
 - **Config**: `config_id`, `level`, `processing_code`, `org_id`, `program_id`, `description`, `scripts`, `enable`, `created_at`, `updated_at`, `version`.
-- **Script**: `script_id`, `flow` (`regular` ou `migration`), `description`, `expression`, contas de débito/crédito opcionais; chave de unicidade `flow#script_id`.
+- **Script**: `script_id`, `flow` (`regular`, `balances` ou `migration`), `description`, `expression`, contas de débito/crédito opcionais; chave de unicidade `flow#script_id`.
 - **Account**: `number`, `description`, `cosif`.
 - **Item de ConfigTable**: entidade Config + campo derivado `filters`, usado pela GSI `GSI-Index`.
 

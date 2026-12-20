@@ -172,7 +172,7 @@ func (e ScriptRequest) ToEntity() ledger.Script {
 
 func (e ScriptRequest) Validate() error {
 	if e.Flow == "" {
-		return errors.New("script.flow is required, choose an option: regular, migration")
+		return errors.New("script.flow is required, choose an option: regular, balances, migration")
 	}
 
 	if e.Expression == "" {

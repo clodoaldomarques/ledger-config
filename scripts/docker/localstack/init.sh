@@ -59,6 +59,12 @@ ITEM="$(cat <<'JSON'
       "script_id": {"N": "101"},
       "description": {"S": "Compra a vista - PIX"},
       "flow": {"S": "migration"}
+    }},
+    {"M": {
+      "expression": {"S": "Sum(Amounts)"},
+      "script_id": {"N": "101"},
+      "description": {"S": "Compra a vista - Saldo"},
+      "flow": {"S": "balances"}
     }}
   ]}
 }
@@ -93,6 +99,12 @@ seed_balance_config_item() {
       "script_id": {"N": "$code"},
       "description": {"S": "$description - migration"},
       "flow": {"S": "migration"}
+    }},
+    {"M": {
+      "expression": {"S": "Amounts.$balance"},
+      "script_id": {"N": "$code"},
+      "description": {"S": "$description - balances"},
+      "flow": {"S": "balances"}
     }}
   ]}
 }

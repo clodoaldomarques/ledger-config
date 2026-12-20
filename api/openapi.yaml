@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Ledger Config API
-  version: 1.1.0
+  version: 1.2.0
   summary: Configurações de lançamentos por tenant, programa e tipo de evento.
   description: >-
     Contrato HTTP derivado de docs/specs/001-config-lifecycle e dos handlers em
@@ -414,6 +414,7 @@ components:
           enum:
             - regular
             - migration
+            - balances
           description: >-
             A implementação valida apenas que não está vazio; o enum documenta os
             valores esperados pelo domínio.

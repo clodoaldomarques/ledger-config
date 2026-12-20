@@ -7,6 +7,7 @@ type Flow = string
 const (
 	Regular   Flow = "regular"
 	Migration Flow = "migration"
+	Balances  Flow = "balances"
 )
 
 type Script struct {

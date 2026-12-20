@@ -30,6 +30,14 @@ resource "aws_dynamodb_table_item" "ledger-101" {
           "description" : { "S" : "Compra a vista - PIX" },
           "flow" : { "S" : "migration" },
         }
+      },
+      {
+        "M" : {
+          "expression" : { "S" : "Sum(Amounts)" },
+          "script_id" : { "N" : "101" },
+          "description" : { "S" : "Compra a vista - Saldo" },
+          "flow" : { "S" : "balances" },
+        }
       }
     ] }
   })
@@ -77,6 +85,14 @@ resource "aws_dynamodb_table_item" "ledger-balance" {
           "script_id" : { "N" : each.key },
           "description" : { "S" : "${each.value.description} - migration" },
           "flow" : { "S" : "migration" },
+        }
+      },
+      {
+        "M" : {
+          "expression" : { "S" : "Amounts.${each.value.balance}" },
+          "script_id" : { "N" : each.key },
+          "description" : { "S" : "${each.value.description} - balances" },
+          "flow" : { "S" : "balances" },
         }
       }
     ] }
