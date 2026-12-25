@@ -9,7 +9,7 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 | Linguagem | Go 1.26.1 (`go.mod`); imagem Go 1.27.1 (`scripts/docker/api/Dockerfile`) |
 | HTTP | Echo v4.16.0 |
 | Persistência | AWS SDK v2 + DynamoDB (`ConfigTable`) |
-| Eventos | SNS via `github.com/clodoaldomarques/core-sdk` v0.8.8 |
+| Eventos | SNS via `github.com/clodoaldomarques/core-sdk` v0.9.0 |
 | Observabilidade | OpenTelemetry 1.47 (traces/métricas) e logger Zap do core-sdk |
 | Validação | `go-playground/validator` + validação manual no domínio |
 | Testes | `stretchr/testify`, `go.uber.org/mock` (mockgen), `bench_test.go` |
@@ -31,7 +31,7 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 
 - Tabela `ConfigTable`: `org_id` (hash), `config_id` (range), GSI `GSI-Index` com `filters` como range key e projeção `ALL`.
 - `filters`: `TENANT#<org>#PROGRAMID#<0000|id formatado>%04d#EVENTTYPEID#<código>`. Para nível `platform`, o tenant é `LEDGER`.
-- Item semeado por Terraform: `ledger-101`, org `LEDGER`, nível `platform`, código `101`.
+- Item semeado no LocalStack: `ledger-101`, org `LEDGER`, nível `platform`, código `101`; o script `scripts/docker/localstack/init.sh` também cria os seeds de teste `ledger-201..203` (`Amounts.available`/`savings`/`blocked`). O `infra-local` provisiona os mesmos itens no lab.
 - Evento SNS: tópico `config-sns-topic`, inscrito na fila `script-sqs-queue`.
 
 ## Ambiente local
@@ -47,12 +47,13 @@ Documento de apoio às specs, derivado de `go.mod`, `config/config.go`, `docker-
 | stackport | 8080 | Visualização de recursos AWS no LocalStack |
 | zipkin | 9411 | UI de traces |
 | prometheus | 9090 | Coleta de métricas |
+| ledger-config | 5000 | API (imagem `clodoaldomarques/ledger-config:local`) |
 
-`make up` executa `docker compose up -d` e `make terraform`. O provider Terraform aponta para `192.168.67.2:30002` (valor fixo em `scripts/terraform/provider.tf`), não para o `localhost:4566` do Compose; `make terraform` espera esse endereço com `nc` antes de planejar/aplicar.
+`make up` executa `docker compose up -d --build`, subindo a infraestrutura e o `ledger-config`. `scripts/docker/localstack/init.sh` provisiona de forma idempotente `ConfigTable` (`GSI-Index`), `config-sns-topic`, `script-sqs-queue`, a subscription SNS→SQS e os seeds; o Docker mode não precisa de Terraform. O provider Terraform de referência aponta para `192.168.67.2:30002` (valor fixo em `scripts/terraform/provider.tf`), não para o `localhost:4566` do Compose, e o alvo `make terraform` espera esse endereço com `nc` antes de planejar/aplicar — é apenas referência para AWS real e não faz parte do fluxo do lab.
 
 ## Deploy
 
-A imagem é construída e publicada no Docker Hub pelo GitHub Actions usando `scripts/docker/api/Dockerfile`; `make apply` aplica `scripts/k8s/`. Os manifests usam a imagem `clodoaldomarques/ledger-config:latest`, Service `LoadBalancer` na porta 5000 (nodePort 31000) e exigem o secret `aws-credentials`. `make destroy` remove os recursos.
+A imagem é construída e publicada no Docker Hub pelo GitHub Actions (`.github/workflows/ci.yml`) usando `scripts/docker/api/Dockerfile`. No lab, `make apply` aplica somente `scripts/k8s/`; os recursos AWS (`ConfigTable`, tópicos e filas) são provisionados pelo `infra-local` (`make provision`/`make up`). Os manifests usam a imagem `clodoaldomarques/ledger-config:latest`, Service `ClusterIP` na porta 5000 (exposto pelo Kong em `/ledger-config`), leem o ConfigMap `ledger-config-env` via `envFrom` e exigem o secret `aws-credentials`. `make destroy` remove os recursos Kubernetes.
 
 ## Verificação
 
@@ -66,7 +67,7 @@ make bench-one name=BenchmarkCreateConfig_Success
 make arch-check                                   # guarda: core não importa adapters/infra
 ```
 
-Não há workflow de CI, lint ou formatador configurado no repositório.
+O workflow `.github/workflows/ci.yml` roda `go build ./...`, `go vet ./...`, `go test ./...` e `arch-check`, e publica a imagem no Docker Hub (requer os secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`; sem eles apenas builda). Não há linter ou formatador configurado no repositório.
 
 ## Desvios conhecidos
 

@@ -7,7 +7,7 @@
 - Focused test: `go test ./internal/core/ledger/application -run TestService_CreateConfig -count=1`.
 - Mocks: `go generate ./internal/core/ledger/ports` (needs `mockgen` from `go.uber.org/mock`). `internal/core/ledger/ports/mock.go` is generated from `outbound.go` — edit the ports and regenerate, do not hand-edit.
 - Benchmarks live in `internal/core/ledger/application/bench_test.go`; real names are `BenchmarkCreateConfig_Success`, `BenchmarkUpdateConfig_Success`, `BenchmarkFindConfigByLevel_ProgramHit`, `BenchmarkFindAllConfigs`, `BenchmarkCreateConfig_Parallel`. Makefile examples/profile targets still say `BenchmarkCreateEvent_*` and are stale. Use `make bench-one name=BenchmarkCreateConfig_Success` (Makefile correctly adds `-run=^$`).
-- No CI workflow, lint, or formatter config exists. `go build ./...` / `go vet ./...` / `make arch-check` are the de facto checks.
+- CI workflow exists in `.github/workflows/ci.yml`: build, vet, tests and `arch-check`, then builds the image and publishes `clodoaldomarques/ledger-config` to Docker Hub (`latest` on `main`, exact version on `v*` tags; requires `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` secrets). No linter or formatter config exists; use `go build ./...` / `go vet ./...` as additional checks.
 - `make run` exports `.env` then runs `go run cmd/main.go`. Plain `go run ./cmd/...` (as in README) does **not** load `.env`, so AWS/OTEL settings fall back to empty defaults.
 
 ## Wiring and gotchas

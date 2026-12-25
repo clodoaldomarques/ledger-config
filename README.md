@@ -18,8 +18,8 @@ internal/
   adapters/inbound/http/               error mapper, Echo router, handlers, DTOs, x-cid/x-tenant
   adapters/outbound/dynamodb/          ConfigTable repository and HealthChecker
   adapters/outbound/sns/               SNS publisher and HealthChecker
-scripts/                               Dockerfile, Terraform, k8s manifests, arch-check, infra config
-docs/                                  Postman collection, C4 diagrams and specs
+scripts/                               Dockerfile, Terraform reference, k8s manifests, arch-check
+docs/                                  C4 diagrams and reverse-engineered specs
 ```
 
 Request flow: `cmd/main.go` builds config, AWS clients, adapters, `application.Service` and the HTTP handler once; `internal/adapters/inbound/http/server` routes requests to `handler.CreateConfig` etc., which call the injected `ConfigUseCase` from `internal/core/ledger/ports`; the use case depends only on domain and ports. The DynamoDB and SNS adapters are created once at startup and closed on shutdown. `make arch-check` fails if `internal/core` imports adapters or infrastructure.
@@ -67,7 +67,7 @@ workspace by `infra-local/scripts/postman/` — no collection JSON is committed.
 
 ## Configuration
 
-The binary does not load `.env` by itself. Copie `.env.example` para `.env`; `make run` exporta esse arquivo antes de iniciar a app e o Compose o carrega via `env_file`. O VS Code launch config usa o mesmo arquivo como `envFile`.
+The binary does not load `.env` by itself. Copy `.env.example` to `.env`; `make run` exports that file before starting the app and Docker Compose loads it via `env_file`. The VS Code launch config uses the same file as `envFile`.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -92,20 +92,20 @@ make logs
 make down                        # docker compose down -v (removes volumes)
 ```
 
-`make up` sobe tudo de forma unitária: LocalStack 4566 (SQS/SNS/DynamoDB), mockserver 1080, OTEL collector 4317/4318, Redis, stackport 8080, Zipkin 9411, Prometheus 9090 e o container `ledger-config` na porta 5000. O `.env` é aplicado via `env_file` e sobrescrito com os nomes internos do Compose (`localstack:4566`, `otel-collector:4317`).
+`make up` starts the full Docker stack: LocalStack 4566 (SQS/SNS/DynamoDB), MockServer 1080, OTel Collector 4317/4318, Redis, StackPort 8080, Zipkin 9411, Prometheus 9090 and the `ledger-config` container on port 5000. `.env` is loaded via `env_file` and overridden with the Compose internal hostnames (`localstack:4566`, `otel-collector:4317`).
 
-No modo Docker, `scripts/docker/localstack/init.sh` provisiona de forma idempotente a tabela `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` em `filters`), o tópico `config-sns-topic`, a fila `script-sqs-queue`, a inscrição SNS→SQS e as configurações iniciais `ledger-101` (fluxo legado) e `ledger-201..203` (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`).
+In Docker mode, `scripts/docker/localstack/init.sh` idempotently provisions the `ConfigTable` (`org_id` hash key, `config_id` range key, `GSI-Index` on `filters`), the `config-sns-topic`, the `script-sqs-queue`, the SNS→SQS subscription and the initial configurations: `ledger-101` (with `regular`, `migration` and `balances` flows for `Amounts.TRANSACTION_AMOUNT + Fees.IOF`) and `ledger-201..203` (`Amounts.available`, `Amounts.savings`, `Amounts.blocked`).
 
-Para rodar apenas a API no host:
+To run only the API on the host:
 
 ```bash
 docker compose up -d localstack mockserver otel-collector redis stackport zipkin prometheus
 make run                         # exports .env, then: go run cmd/main.go
 ```
 
-`go run ./cmd/...` sem `make run` não carrega o `.env`.
+Running `go run ./cmd/...` without `make run` does not load `.env`.
 
-No laboratório, os recursos do LocalStack (`ConfigTable`, tópicos e filas) são provisionados pelo `infra-local` (`make provision`, parte de `make up`). `make apply` neste repo apenas aplica `scripts/k8s/`; o Terraform em `scripts/terraform/` fica como referência para AWS real.
+In the lab, the LocalStack resources (`ConfigTable`, topics and queues) are provisioned by `infra-local` (`make provision`, part of `make up`). `make apply` in this repo only applies `scripts/k8s/`; the Terraform under `scripts/terraform/` remains a reference for real AWS.
 
 ## Tests and benchmarks
 
@@ -118,7 +118,7 @@ make bench-one name=BenchmarkCreateConfig_Success
 make arch-check                                     # falha se internal/core importar adapters/infra
 ```
 
-Other Make targets: `bench`, `bench-count`, `bench-baseline`, `bench-compare` (needs `benchstat`), `bench-parallel`, `profile-cpu`, `profile-mem`, `profile-trace`, `profile-clean`. There is no CI, lint or formatter configuration in the repository; use `go build ./...` / `go vet ./...` as additional checks.
+Other Make targets: `bench`, `bench-count`, `bench-baseline`, `bench-compare` (needs `benchstat`), `bench-parallel`, `profile-cpu`, `profile-mem`, `profile-trace`, `profile-clean`. GitHub Actions (`.github/workflows/ci.yml`) runs build, vet, tests and `arch-check`, then builds the image and publishes it to Docker Hub (`latest` on `main`, exact version on `v*` tags). There is no lint or formatter configuration; use `go build ./...` / `go vet ./...` as additional checks.
 
 ## Deploy
 

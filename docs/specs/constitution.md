@@ -30,7 +30,7 @@ A suíte usa `go test ./...`, `testify` e mocks `gomock` gerados por `mockgen` a
 
 ### VII. Infraestrutura como código, com ambientes locais explícitos
 
-`docker-compose.yaml`, `scripts/terraform/`, `scripts/k8s/` e `scripts/docker/` descrevem o ambiente. O deploy local depende de LocalStack e de um IP fixo no provider Terraform; mudanças nesses arquivos afetam o fluxo `make up`/`make apply`. `make arch-check` protege a regra de dependência.
+`docker-compose.yaml`, `scripts/terraform/`, `scripts/k8s/` e `scripts/docker/` descrevem o ambiente. O Compose sobe a infraestrutura e o `ledger-config` (`make up`); o Docker mode provisiona `ConfigTable`, tópico, fila, subscription e seeds via `scripts/docker/localstack/init.sh`, sem Terraform. No lab, `make apply` apenas aplica `scripts/k8s/` e os recursos AWS vêm do `infra-local` (`make provision`/`make up`). `scripts/terraform/` é referência para AWS real, fixada em `192.168.67.2:30002`, fora do fluxo do lab. `make arch-check` protege a regra de dependência.
 
 ## Restrições e Convenções
 
